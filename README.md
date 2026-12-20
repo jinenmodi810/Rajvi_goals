@@ -83,6 +83,10 @@ Files dropped on the **Documents** page are saved in a **USA goals** folder in t
 - **Never upload passport, bank statements, mark sheets or other personal files to GitHub.** Use the Documents page upload (Google Drive, private) instead.
 - Uploaded files stay private in Google Drive. Only the file name, size, Drive link and uploader are stored in Supabase.
 
+## Publishing changes
+
+After editing any CSS or JS file, raise every `?v=` number in `index.html` (for example `?v=3` to `?v=4`). Otherwise browsers may keep using the old files for a while.
+
 ## Updating the program research
 
 Program facts were collected in December 2026 from college websites. Deadlines and fees change every year – confirm on each official page. Edit rows in Supabase **Table Editor → programs**.
