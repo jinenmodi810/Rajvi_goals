@@ -60,7 +60,10 @@ window.OPTIONS = {
         need: "IELTS 7.0; research methods and statistics.", tip: "Review starts April 1, so apply in March.", url: "https://www.depaul.edu/" },
       { college: "The Chicago School", place: "Downtown Chicago", name: "MA Industrial & Organizational Psychology", price: "$1,509 per credit", priceNote: "Ask for total credits.", stem: "YES", length: "About 2 years", deadline: "Rolling – apply early", due: "",
         fit: "A flexible deadline and a practical, career-focused course.", jobs: "HR specialist, recruitment, training",
-        need: "See the Programs tab for tests and documents.", tip: "Contact international@thechicagoschool.edu about scholarships.", url: "https://www.thechicagoschool.edu/" }
+        need: "See the Programs tab for tests and documents.", tip: "Contact international@thechicagoschool.edu about scholarships.", url: "https://www.thechicagoschool.edu/" },
+      { college: "Elmhurst University", place: "Elmhurst, west suburbs (Metra to Chicago)", name: "MS Industrial/Organizational Psychology", price: "$33,120", priceNote: "36 semester hours × $920, plus $300 fee each fall & spring. F-1 students get up to $5,000 off on admission.", stem: "YES", length: "2 years, evening classes", deadline: "Priority Jun 1, 2027 · final Aug 1", due: "2027-06-01",
+        fit: "Lowest I/O tuition on the list, and STEM, so up to 3 years of work after study.", jobs: "HR analyst, talent development, people analytics, consulting",
+        need: "Prerequisites: Intro Psychology, Statistics, Research Methods and Intro to I/O (Elmhurst teaches Intro to I/O every summer). IELTS 6.5.", tip: "Classes are in the evening. Ask admit@elmhurst.edu how the full-time F-1 course load works and whether a spring start is possible.", url: "https://www.elmhurst.edu/academics/departments/psychology/programs/industrial-organizational-psychology/" }
     ] }
   ],
 
