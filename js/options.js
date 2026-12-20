@@ -5,47 +5,48 @@ window.OPTIONS = {
     { name: "Mental health counselor", pay: "$59,190", growth: "+17% jobs by 2034", src: "https://www.bls.gov/ooh/community-and-social-service/substance-abuse-behavioral-disorder-and-mental-health-counselors.htm",
       fit: "Closest to her counseling internships. The fastest-growing path here.", need: "A counseling master's (usually about 60 credits), then a state license.", study: "Clinical Mental Health Counseling, Clinical Psychology MA" },
     { name: "Social & community service manager", pay: "$80,390", growth: "+7% jobs by 2035", src: "https://www.bls.gov/ooh/management/social-and-community-service-managers.htm",
-      fit: "Builds on her NGO work. Runs programs for families, women and communities.", need: "No counseling license. Employers usually want some work experience first.", study: "Community Psychology, Applied Social Psychology, Psychology MA" },
+      fit: "Builds on her NGO work. Runs programs for families, women and communities.", need: "No counseling license. Employers usually want some work experience first.", study: "DePaul Community Psychology, Loyola Applied Social Psychology" },
     { name: "School & career counselor", pay: "$64,330", growth: "+3% jobs by 2035", src: "https://www.bls.gov/ooh/community-and-social-service/school-and-career-counselors.htm",
       fit: "Uses her school counseling experience directly.", need: "A school counseling master's and a state credential for public schools.", study: "School Counseling" },
     { name: "Rehabilitation & addiction counselor", pay: "$46,110", growth: "+1% jobs by 2034", src: "https://www.bls.gov/ooh/community-and-social-service/rehabilitation-counselors.htm",
-      fit: "A direct match with her rehabilitation counseling internship. Addiction counselors are counted in the faster-growing mental health group.", need: "A rehabilitation or addiction counseling course, then a state or national credential.", study: "Clinical Rehabilitation Counseling, Psychology MA with addiction path" },
+      fit: "A direct match with her rehabilitation counseling internship. Addiction counselors are counted in the faster-growing mental health group.", need: "A rehabilitation or addiction counseling course, then a state or national credential.", study: "Rehabilitation Counseling, Clinical Counseling" },
     { name: "Workplace & HR psychology", pay: "", growth: "Often a STEM course", src: "https://www.bls.gov/ooh/life-physical-and-social-science/psychologists.htm",
       fit: "Psychology used in companies: hiring, training, wellbeing. A good choice if she enjoys data.", need: "No clinical license for HR and people-analytics jobs. Needs statistics.", study: "Industrial-Organizational Psychology" },
-    { name: "Psychology research", pay: "", growth: "Often a STEM course", src: "https://www.brooklyn.edu/academics/programs/psychological-research-ms/",
-      fit: "Builds on her MA dissertation. Opens research jobs and a funded PhD.", need: "Statistics and research methods.", study: "Psychological Research, Research Psychology" }
+    { name: "Psychology research", pay: "", growth: "Often a STEM course", src: "https://mapss.uchicago.edu/apply/application-requirements",
+      fit: "Builds on her MA dissertation. Opens research jobs and a funded PhD.", need: "Statistics and research methods.", study: "UChicago MAPSS Psychology, DePaul Research Psychology" }
   ],
 
   courses: [
-    { group: "Top picks: tuition can be waived", note: "These colleges give assistantships: she works part-time on campus and tuition is waived, with a monthly stipend. Places are limited, so apply early.", items: [
-      { college: "Eastern Illinois University", place: "Charleston, Illinois", name: "MA Clinical Psychology", price: "Tuition waived", priceNote: "with an assistantship, plus a stipend. Student fees still apply. Without it she pays international tuition.", stem: "Ask", length: "Fall start", deadline: "Jan 15, 2027", due: "2027-01-15",
-        fit: "Clinical training that suits her MA and hospital and counseling internships.", jobs: "Mental health clinician, community counseling centre",
-        need: "20+ hours of psychology including abnormal, statistics and research methods; 3 recommenders; CV; goals statement. GRE is waived for Fall 2027.", tip: "International applicants are considered for assistantships. Also send the Graduate School's separate assistantship form.", url: "https://www.eiu.edu/clinicalpsych/apply.php" },
-      { college: "Western Illinois University", place: "Macomb, Illinois", name: "MS Clinical / Community Mental Health", price: "Tuition waived", priceNote: "in fall and spring with an assistantship (13 hours a week), plus a stipend. Without it: catalog rate $675.82 per credit.", stem: "Ask", length: "2 years + 9–12 month internship", deadline: "Feb 1, 2027 (priority)", due: "2027-02-01",
-        fit: "Community mental health, close to her NGO and rehabilitation work.", jobs: "Mental health clinician, community agency counselor",
-        need: "Letters, CV, personal statement, interview; 3.0 GPA for an assistantship.", tip: "Ask if international students get the full waiver, and about accreditation after August 2027.", url: "https://www.wiu.edu/cas/psychology/graduate.php" }
+    { group: "Counselor license route", note: "The closest match to her experience. These Chicago courses prepare her to become a licensed counselor. Lowest tuition first; student fees and living are extra.", items: [
+      { college: "Chicago State University", place: "South Side, Chicago", name: "MA Counseling (Clinical Mental Health)", price: "≈ $44,160", priceNote: "60 credits × $736 (2026-27 non-resident rate)", stem: "No", length: "About 60 credits", deadline: "Jul 15, 2027 – confirm", due: "2027-07-15",
+        fit: "The lowest counseling tuition found in the city, with a late deadline.", jobs: "Licensed counselor, community mental health",
+        need: "Online application and a credential evaluation of her Indian degrees.", tip: "Ask for the current credit total, CACREP status and whether it can issue an I-20 for this course.", url: "https://csu.edu/graduateschool/graduateadmissions/applications/MA_counseling.htm" },
+      { college: "Northeastern Illinois University", place: "North Side, Chicago", name: "MA Clinical Mental Health or Rehabilitation Counseling", price: "≈ $64,907", priceNote: "60 credits × $1,081.78 (2026-27 international counseling rate)", stem: "No", length: "60 credits, fall start", deadline: "Feb 1, 2027", due: "2027-02-01",
+        fit: "A public university with a rehabilitation counseling option that matches her internship.", jobs: "Licensed counselor, rehabilitation counselor",
+        need: "Complete online application by Feb 1. Includes a 600-hour internship.", tip: "CACREP-accredited. Email counsedu@neiu.edu to confirm the international checklist.", url: "https://catalog.neiu.edu/education/counselor-education/master-arts-clinical-mental-health-counseling/" },
+      { college: "Loyola University Chicago", place: "Chicago", name: "MEd Community Counseling", price: "$66,900", priceNote: "60 credits × $1,115 (2026-27 rate)", stem: "No", length: "2 years, fall start", deadline: "Feb 1, 2027", due: "2027-02-01",
+        fit: "Her rehabilitation, school counseling and social-justice work suit Loyola's mission.", jobs: "Licensed counselor, community agencies",
+        need: "See the Programs tab for tests and documents.", tip: "Ask the School of Education about merit awards and assistantships.", url: "https://www.luc.edu/education/" },
+      { college: "DePaul University", place: "Chicago", name: "MA / MEd Clinical Mental Health Counseling", price: "$66,960", priceNote: "90 quarter hours × $744 (2025-26 rate)", stem: "No", length: "About 3 years", deadline: "Feb 15, 2027 (early), Apr 15 final", due: "2027-02-15",
+        fit: "Admission includes an interview, where her school and rehabilitation work are strong stories.", jobs: "Licensed counselor, schools and agencies",
+        need: "Interview; $75 application fee.", tip: "Ask the College of Education about assistantships.", url: "https://www.depaul.edu/academics/programs/counseling-mamed/admission-requirements" },
+      { college: "Roosevelt University", place: "Downtown Chicago", name: "MA Clinical Psychology (Counseling Practice)", price: "≈ $69,000", priceNote: "60 credits × about $1,150 (third-party rate; confirm)", stem: "No", length: "2 years", deadline: "Jun 1, 2027", due: "2027-06-01",
+        fit: "Stays in clinical psychology, with a later deadline and a spring start as backup.", jobs: "Licensed counselor, clinics",
+        need: "See the Programs tab for tests and documents.", tip: "Spring 2028 priority date is Nov 1, 2027.", url: "https://www.roosevelt.edu/" }
     ] },
-    { group: "Smart-value public universities", note: "Respected public universities with friendly tuition. Amounts are 2026-27 rate × credits; student fees and living are extra.", items: [
-      { college: "St. Cloud State University", place: "St. Cloud, Minnesota", name: "MS Industrial-Organizational Psychology", price: "$23,688", priceNote: "41 credits × $577.75. The same rate for residents and non-residents.", stem: "Likely", length: "41 credits, fall start", deadline: "Feb 15, 2027 (priority), Mar 15 final", due: "2027-02-15",
-        fit: "The lowest tuition here, with a route into HR and people analytics.", jobs: "HR specialist, talent analyst, training and development",
-        need: "Statistics and research methods recommended; interview. No GRE.", tip: "I-O psychology is on the US STEM list. Ask the college to confirm its CIP code is 42.2804.", url: "https://www.stcloudstate.edu/graduate/io-psy/default.aspx" },
-      { college: "City College of New York (CUNY)", place: "New York City", name: "MA Psychology", price: "$26,505", priceNote: "Thesis path: 31 credits × $855. Addiction-counseling (CASAC) path: 40 credits, $34,200.", stem: "Ask", length: "31–40 credits", deadline: "See college page", due: "",
-        fit: "Choose the thesis path for research, or the CASAC path to build on her rehabilitation work.", jobs: "Research coordinator; substance-use counselor in New York (CASAC path)",
-        need: "IELTS 6.5; 2 recommendation letters; CV; personal statement; statistics and experimental psychology.", tip: "Living in New York costs more than Chicago, so plan housing early.", url: "https://www.ccny.cuny.edu/admissions/psychology" },
-      { college: "Brooklyn College (CUNY)", place: "New York City", name: "MS Psychological Research", price: "$30,780", priceNote: "36 credits × $855", stem: "YES", length: "2 years, with thesis", deadline: "See college page", due: "",
-        fit: "Turns her dissertation into strong research and statistics skills.", jobs: "Research coordinator, data or research analyst, PhD",
-        need: "Follow the college's graduate admission rules; statistics background helps.", tip: "On the college's own STEM-eligible list: up to 3 years of work permission after study.", url: "https://www.brooklyn.edu/academics/programs/psychological-research-ms/" },
-      { college: "Brooklyn College (CUNY)", place: "New York City", name: "MA Industrial-Organizational Psychology (HR track)", price: "$30,780", priceNote: "36 credits × $855", stem: "YES", length: "36 credits, fall start", deadline: "Mar 1, 2027", due: "2027-03-01",
-        fit: "People-focused work in companies, in a city full of employers.", jobs: "HR specialist, recruitment, training, people analytics",
-        need: "IELTS 6.5; GPA 3.0; 12 psychology credits; statistics and research methods (B or better); 2 letters.", tip: "On the college's own STEM-eligible list: up to 3 years of work permission after study.", url: "https://www.brooklyn.edu/academics/programs/io-personnel-and-human-resources-ma/" }
-    ] },
-    { group: "Counselor license route", note: "Longer courses built for becoming a licensed counselor. License rules differ by state, so check the state where she wants to work.", items: [
-      { college: "St. Cloud State University", place: "St. Cloud, Minnesota", name: "MS Clinical Mental Health Counseling", price: "≈ $35,243", priceNote: "61 credits × $577.75 standard rate. Confirm no extra program rate.", stem: "No", length: "61 credits", deadline: "See college page", due: "",
-        fit: "The full counselor degree at a much lower price than the Chicago options.", jobs: "Licensed counselor (after supervised hours and exam)",
-        need: "Ask admissions for the Fall 2027 checklist.", tip: "Listed in the college's CACREP reports. Confirm current accreditation.", url: "https://catalog.stcloudstate.edu/programs/BZB42n738KVMA3TD37RP" },
-      { college: "Southern Illinois University", place: "Carbondale, Illinois", name: "MS Clinical Rehabilitation or Mental Health Counseling", price: "Ask for in-state rate", priceNote: "Standard international tuition is about $25,566 a year. High achievers can get the much lower in-state rate.", stem: "No", length: "61 credits", deadline: "Early July (listed); apply early", due: "",
-        fit: "The rehabilitation option matches her internship exactly.", jobs: "Rehabilitation counselor, addiction counselor, mental health counselor",
-        need: "$65 application fee. The in-state rate needs about a 3.25 GPA and a strong GRE, GMAT or MAT score.", tip: "The university has 1,300+ assistantships. Ask the department about them.", url: "https://gradcatalog.siu.edu/programs/care/" }
+    { group: "STEM route", note: "The colleges list these as STEM, which can mean up to 3 years of work permission after study instead of 1.", items: [
+      { college: "University of Chicago", place: "Hyde Park, Chicago", name: "MA Social Sciences (MAPSS), Psychology", price: "$67,200", priceNote: "for the full 1-year course, before aid. Merit aid runs from partial to full tuition.", stem: "YES", length: "1 year", deadline: "Jan 7, 2027 (Round 1), Jun 1 (Round 2)", due: "2027-01-07",
+        fit: "Her MA dissertation is the key strength here. One year also means only one year of living costs.", jobs: "Research coordinator, research analyst, PhD",
+        need: "IELTS 7.0 in every section, research statement, psychology writing sample, 3 recommenders.", tip: "She can apply before her IELTS score is ready. Ask for aid in the application.", url: "https://mapss.uchicago.edu/apply/application-requirements" },
+      { college: "Illinois Tech", place: "Chicago", name: "MS Industrial-Organizational Psychology", price: "≈ $63,525", priceNote: "about 33 credits × $1,925; confirm credits", stem: "YES", length: "2 years, fall start", deadline: "Feb 15, 2027 (priority)", due: "2027-02-15",
+        fit: "Psychology used at work: hiring, training and wellbeing.", jobs: "HR specialist, talent analyst, training and development",
+        need: "Statistics background; $100 application fee.", tip: "Ask for a merit scholarship when applying.", url: "https://catalog.iit.edu/graduate/colleges/science-letters/psychology/" },
+      { college: "DePaul University", place: "Lincoln Park, Chicago", name: "MS Research Psychology", price: "$836 per credit", priceNote: "2025-26 rate per quarter hour. Ask for total credits.", stem: "YES", length: "About 2 years", deadline: "Apr 20, 2027", due: "2027-04-20",
+        fit: "Builds on her dissertation and gives more time to prepare.", jobs: "Research coordinator, research analyst, PhD",
+        need: "IELTS 7.0; research methods and statistics.", tip: "Review starts April 1, so apply in March.", url: "https://www.depaul.edu/" },
+      { college: "The Chicago School", place: "Downtown Chicago", name: "MA Industrial & Organizational Psychology", price: "$1,509 per credit", priceNote: "Ask for total credits.", stem: "YES", length: "About 2 years", deadline: "Rolling – apply early", due: "",
+        fit: "A flexible deadline and a practical, career-focused course.", jobs: "HR specialist, recruitment, training",
+        need: "See the Programs tab for tests and documents.", tip: "Contact international@thechicagoschool.edu about scholarships.", url: "https://www.thechicagoschool.edu/" }
     ] }
   ],
 
@@ -62,7 +63,6 @@ window.OPTIONS = {
     ] },
     { group: "Comes with the college application", tone: "amber", note: "No separate search needed. Ask for these when applying.", items: [
       { name: "Northwestern Clinical Psychology MA", type: "Automatic scholarship", amount: "45% of tuition", when: "With the Feb 1 application", due: "", who: "Every admitted student.", how: "Nothing extra to send.", check: "Confirm it still applies for Fall 2027.", url: "https://www.psychiatry.northwestern.edu/education/clinical-psychology-ma.html" },
-      { name: "Eastern Illinois assistantship", type: "Job + tuition waiver", amount: "Full tuition waiver + stipend", when: "Jan 15, 2027", due: "2027-01-15", dueText: "Send Eastern Illinois application and assistantship form", who: "All Clinical Psychology applicants, including international.", how: "Apply to the course and send the separate assistantship form.", check: "Student fees are not covered.", url: "https://www.eiu.edu/clinicalpsych/assistantships.php" },
       { name: "UChicago MAPSS merit aid", type: "Merit scholarship", amount: "Partial to full tuition", when: "With the application", due: "", who: "Applicants who ask for aid.", how: "Request aid in the application. A strong writing sample helps.", check: "Confirm this year's aid deadline.", url: "https://mapss.uchicago.edu/apply/application-requirements" },
       { name: "Adler Entrance Merit Scholarship", type: "Merit scholarship", amount: "Ask admissions", when: "With the Feb 1 priority application", due: "", who: "Strong first-year students on the Chicago campus.", how: "Ask admissions how she is considered.", check: "Confirm it is open to international students.", url: "https://www.adler.edu/" }
     ] },
@@ -72,4 +72,21 @@ window.OPTIONS = {
     ] }
   ],
   skip: "AAUW International Fellowship: many websites suggest it, but its master's award is only for a first master's degree, so she is not eligible."
+};
+
+// Shown on the last tab. This site is public: do not add a surname, phone, email, address or marks here.
+window.ABOUT = {
+  name: "Rajvi",
+  line: "Psychology graduate student from Mumbai with hands-on counseling experience, planning a master's in Chicago for Fall 2027.",
+  education: [
+    ["MA Psychology", "University of Mumbai, 2024–2026", "Includes a dissertation. Final results awaited."],
+    ["Bachelor's degree", "3-year degree, India", "Completed before the MA."]
+  ],
+  experience: [
+    ["Rehabilitation counseling", "The Kripa Foundation", "Helps with rehabilitation and clinical counseling courses."],
+    ["School counseling", "St. Catherine of Siena School and Orphanage", "Helps with school, child and community counseling courses."],
+    ["Internship", "Men Against Violence & Abuse (MAVA)", "Helps with community psychology and social-justice focused colleges."],
+    ["Psychotherapy observership", "KD Hospital", "Helps with clinical psychology courses that ask for clinical exposure."]
+  ],
+  goals: ["Study psychology or counseling in Chicago", "Start in Fall 2027, with Spring 2028 as backup", "IELTS Academic 7.0 overall and in each band", "Build a counseling or psychology career in the USA"]
 };

@@ -191,8 +191,8 @@
 
     options() {
       const O = window.OPTIONS;
-      return `<section class="hero"><h2>Her best options in the USA</h2>
-        <p>Careers that fit her psychology degree and counseling experience, and good-value courses that lead there.</p>
+      return `<section class="hero"><h2>Her best options in Chicago</h2>
+        <p>Careers that fit her psychology degree and counseling experience, and the Chicago courses that lead there.</p>
         <div class="hero-links"><button data-jump="o-paths">Career paths</button>${O.courses.map((g, i) => `<button data-jump="o-c${i}">${esc(g.group)}</button>`).join("")}</div></section>
       <h2 class="sec" id="o-paths">Careers that fit her</h2>
       <p class="muted sec-note">Pay is the US middle salary for the job (US Bureau of Labor Statistics), not a starting salary.</p>
@@ -204,7 +204,7 @@
         <dl class="kv"><dt>What it needs</dt><dd>${esc(p.need)}</dd><dt>Study</dt><dd>${esc(p.study)}</dd></dl>
         <div class="actions"><a class="btn ghost" href="${esc(p.src)}" target="_blank" rel="noopener">Source</a></div></article>`).join("")}</div>
       ${O.courses.map((g, i) => `<h2 class="sec" id="o-c${i}">${esc(g.group)}</h2><p class="muted sec-note">${esc(g.note)}</p>
-      <div class="cards">${g.items.map((c) => `<article class="card opt ${["green", "amber", "blue"][i]}">
+      <div class="cards">${g.items.map((c) => `<article class="card opt ${["amber", "green"][i]}">
         <div class="prog-head"><span class="college">${esc(c.college)}</span>${stemPill(c.stem)}</div>
         <h3>${esc(c.name)}</h3><div class="muted small">${esc(c.place)}</div>
         <div class="price">${esc(c.price)}</div><div class="muted small">${esc(c.priceNote)}</div>
@@ -227,6 +227,16 @@
         <div class="actions"><a class="btn" href="${esc(s.url)}" target="_blank" rel="noopener">Official page</a>${remindBtn(s.due, s.dueText || `Scholarship: ${s.name}`, "Scholarship")}</div></article>`).join("")}</div>`).join("")}
       <section class="card"><h2>Not for her</h2><p class="muted">${esc(O.skip)}</p></section>
       <p class="muted small">Checked December 2026. Confirm dates and rules on each official page before applying.</p>`;
+    },
+
+    about() {
+      const A = window.ABOUT;
+      const cards = (list, tone, label) => `<div class="cards">${list.map(([t, where, note]) => `<article class="card opt ${tone}">
+        <h3>${esc(t)}</h3><div class="college">${esc(where)}</div><p class="why">${label}${esc(note)}</p></article>`).join("")}</div>`;
+      return `<section class="hero"><h2>About ${esc(A.name)}</h2><p>${esc(A.line)}</p></section>
+      <h2 class="sec">Education</h2>${cards(A.education, "blue", "")}
+      <h2 class="sec">Experience</h2>${cards(A.experience, "green", "")}
+      <h2 class="sec">Her goals</h2><section class="card"><ul class="plan">${A.goals.map((g) => `<li>${esc(g)}</li>`).join("")}</ul></section>`;
     },
 
     applications() {

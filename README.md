@@ -4,12 +4,13 @@ A private web app to plan and track Rajvi's applications to psychology master's 
 
 - **Programs**: 22 programs at 9 colleges with STEM status, IELTS/TOEFL minimums, deadlines, costs, scholarships, chances, admission criteria and admissions emails
 - **STEM & Fees**: programs grouped by STEM status (yes / confirm / no) with tuition, application fee and estimated total cost
-- **Best Options**: career paths that fit her background, plus good-value courses across the USA
+- **Best Options**: career paths that fit her background, plus Chicago courses that lead there
 - **Scholarships**: grouped by when to apply (before admission, after an offer, with the application, next round)
 - **Applications**: status, deadline countdown, letters/SOP/transcripts checkboxes, fees, decision, scholarship and net cost
 - **Emails**: inquiry email template per program (copy or open in mail app), email log with follow-up reminders
 - **Documents**: checklist with status, plus drag-and-drop upload straight into a private **USA goals** folder in Google Drive (details saved in the database)
 - **IELTS**: mock/official scores with automatic overall band, 8-week plan
+- **About Rajvi**: her education, experience and goals (public page; edit in `js/options.js`)
 - **Timeline**: Fall 2027 plan with Spring 2028 backup, add your own tasks
 
 Static site (HTML/CSS/JS, no build step) hosted on **GitHub Pages**, data in **Supabase** (free tier). Only emails you approve can sign in and see data.
