@@ -2,7 +2,7 @@
 
 A private web app to plan and track Rajvi's applications to psychology master's programs in Chicago.
 
-- **Programs**: 22 programs at 9 colleges with STEM status, IELTS/TOEFL minimums, deadlines, costs, scholarships, chances, admission criteria and admissions emails
+- **Programs**: 25 programs in Chicago with STEM status, IELTS/TOEFL minimums, deadlines, costs, scholarships, chances, admission criteria and admissions emails
 - **STEM & Fees**: programs grouped by STEM status (yes / confirm / no) with tuition, application fee and estimated total cost
 - **Best Options**: career paths that fit her background, plus Chicago courses that lead there
 - **Scholarships**: grouped by when to apply (before admission, after an offer, with the application, next round)

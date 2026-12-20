@@ -22,6 +22,22 @@ window.Store = (() => {
     mem[t] = clone(rows);
     try { localStorage.setItem(key(t), JSON.stringify(rows)); } catch (e) { /* memory only */ }
   }
+  // Demo mode: programs are read-only research, so always use the latest; add new checklist items and tasks once.
+  if (!live && window.SEED) {
+    try {
+      localStorage.removeItem(key("programs"));
+      if (Number(localStorage.getItem(key("seed_version")) || 1) < 2) {
+        [["documents", 15], ["tasks", 16]].forEach(([t, lastOldId]) => {
+          const saved = JSON.parse(localStorage.getItem(key(t)) || "null");
+          if (!saved) return;
+          let id = saved.reduce((m, r) => Math.max(m, r.id), 0);
+          window.SEED[t].filter((r) => r.id > lastOldId).forEach((r) => saved.push({ ...clone(r), id: ++id }));
+          localStorage.setItem(key(t), JSON.stringify(saved));
+        });
+        localStorage.setItem(key("seed_version"), "2");
+      }
+    } catch (e) { /* storage blocked: memory only */ }
+  }
   const check = ({ data, error }) => { if (error) throw error; return data; };
 
   return {

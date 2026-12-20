@@ -189,3 +189,4 @@ td:first-child { min-width: 190px; }
 .price small { font: 500 13px Inter, system-ui, sans-serif; color: var(--muted); }
 .why { background: var(--accent-2); border-radius: 10px; padding: 10px 12px; margin: 12px 0; font-size: 14px; }
 @media (max-width: 700px) { .hero { padding: 20px 16px; } .hero h2 { font-size: 23px; } }
+.pay-path { margin-bottom: 16px; }

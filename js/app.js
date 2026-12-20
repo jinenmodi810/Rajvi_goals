@@ -186,15 +186,33 @@
           <td>${esc(p.years)}</td>
           <td>${t ? money(t + LIVING * Number(p.years || 0)) : '<span class="muted small">Ask college</span>'}</td>
           <td>${esc(p.app_fee)}</td></tr>`; }).join("")}
-        </tbody></table></div></section>`).join("")}`;
+        </tbody></table></div></section>`).join("")}
+      <section class="card"><h2>Before paying any deposit</h2><p class="muted small">A STEM label on a website is not enough. Ask each college's international office:</p>
+        <ol class="plan">${window.OPTIONS.stemCheck.map((q) => `<li>${esc(q)}</li>`).join("")}</ol>
+        <p class="muted small">For the 24-month extension, the employer must use E-Verify, the job must relate to the degree, and a training plan (Form I-983) is needed.</p></section>`;
     },
 
     options() {
       const O = window.OPTIONS;
+      const group = (g, i) => `<h2 class="sec" id="o-c${i}">${esc(g.group)}</h2><p class="muted sec-note">${esc(g.note)}</p>
+      <div class="cards">${g.items.map((c) => `<article class="card opt ${g.tone}">
+        <div class="prog-head"><span class="college">${esc(c.college)}</span>${stemPill(c.stem)}</div>
+        <h3>${esc(c.name)}</h3><div class="muted small">${esc(c.place)}</div>
+        <div class="price">${esc(c.price)}</div><div class="muted small">${esc(c.priceNote)}</div>
+        <p class="why"><b>Why it fits:</b> ${esc(c.fit)}</p>
+        <dl class="kv"><dt>Jobs after</dt><dd>${esc(c.jobs)}</dd><dt>Apply by</dt><dd><b>${esc(c.deadline)}</b></dd><dt>Length</dt><dd>${esc(c.length)}</dd><dt>You need</dt><dd>${esc(c.need)}</dd><dt>Tip</dt><dd>${esc(c.tip)}</dd></dl>
+        <div class="actions"><a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">College page</a>${remindBtn(c.due, `Apply: ${c.college} – ${c.name}`, "Fall 2027")}</div></article>`).join("")}</div>`;
       return `<section class="hero"><h2>Her best options in Chicago</h2>
-        <p>Careers that fit her psychology degree and counseling experience, and the Chicago courses that lead there.</p>
-        <div class="hero-links"><button data-jump="o-paths">Career paths</button>${O.courses.map((g, i) => `<button data-jump="o-c${i}">${esc(g.group)}</button>`).join("")}</div></section>
-      <h2 class="sec" id="o-paths">Careers that fit her</h2>
+        <p>The final shortlist, the jobs it leads to, and other Chicago routes.</p>
+        <div class="hero-links">${O.courses.map((g, i) => `<button data-jump="o-c${i}">${esc(g.group)}</button>${i ? "" : '<button data-jump="o-pay">Starting pay</button><button data-jump="o-jobs">Target jobs</button><button data-jump="o-paths">Psychology careers</button>'}`).join("")}</div></section>
+      ${group(O.courses[0], 0)}
+      <h2 class="sec" id="o-pay">Starting pay in Chicago: three paths</h2><p class="muted sec-note">${esc(O.starting.note)}</p>
+      ${O.starting.routes.map((r) => `<section class="card opt ${r.tone} pay-path"><h3>${esc(r.name)}</h3><div class="price">${esc(r.summary)}</div><p class="why">${esc(r.need)}</p>
+        <div class="table-wrap"><table><thead><tr><th>Job</th><th>Starting pay</th><th>Middle pay</th><th>Source</th></tr></thead><tbody>${r.jobs.map(([j, s, m, c]) => `<tr><td>${esc(j)}</td><td><b>${esc(s)}</b></td><td>${esc(m)}</td><td><a href="https://www.onetonline.org/link/localwages/${c}?st=IL" target="_blank" rel="noopener">Official data</a></td></tr>`).join("")}</tbody></table></div></section>`).join("")}
+      <h2 class="sec" id="o-jobs">Target jobs after the shortlist</h2><p class="muted sec-note">${esc(O.targets.note)}</p>
+      <section class="card"><div class="table-wrap"><table><thead><tr><th>Job</th><th>Yearly pay (planning range)</th></tr></thead><tbody>${O.targets.jobs.map(([j, p]) => `<tr><td>${esc(j)}</td><td>${esc(p)}</td></tr>`).join("")}</tbody></table></div></section>
+      <h2 class="sec">Portfolio projects to build first</h2><div class="cards sp">${O.targets.projects.map(([n, w, j]) => `<article class="card opt blue"><h3>${esc(n)}</h3><p class="why">${esc(w)}</p><div class="muted small">For: ${esc(j)}</div></article>`).join("")}</div>
+      <h2 class="sec" id="o-paths">Psychology careers</h2>
       <p class="muted sec-note">Pay is the US middle salary for the job (US Bureau of Labor Statistics), not a starting salary.</p>
       <div class="cards">${O.paths.map((p) => `<article class="card opt blue">
         <h3>${esc(p.name)}</h3>
@@ -203,14 +221,7 @@
         <p class="why">${esc(p.fit)}</p>
         <dl class="kv"><dt>What it needs</dt><dd>${esc(p.need)}</dd><dt>Study</dt><dd>${esc(p.study)}</dd></dl>
         <div class="actions"><a class="btn ghost" href="${esc(p.src)}" target="_blank" rel="noopener">Source</a></div></article>`).join("")}</div>
-      ${O.courses.map((g, i) => `<h2 class="sec" id="o-c${i}">${esc(g.group)}</h2><p class="muted sec-note">${esc(g.note)}</p>
-      <div class="cards">${g.items.map((c) => `<article class="card opt ${["amber", "green"][i]}">
-        <div class="prog-head"><span class="college">${esc(c.college)}</span>${stemPill(c.stem)}</div>
-        <h3>${esc(c.name)}</h3><div class="muted small">${esc(c.place)}</div>
-        <div class="price">${esc(c.price)}</div><div class="muted small">${esc(c.priceNote)}</div>
-        <p class="why"><b>Why it fits:</b> ${esc(c.fit)}</p>
-        <dl class="kv"><dt>Jobs after</dt><dd>${esc(c.jobs)}</dd><dt>Apply by</dt><dd><b>${esc(c.deadline)}</b></dd><dt>Length</dt><dd>${esc(c.length)}</dd><dt>You need</dt><dd>${esc(c.need)}</dd><dt>Tip</dt><dd>${esc(c.tip)}</dd></dl>
-        <div class="actions"><a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">College page</a>${remindBtn(c.due, `Apply: ${c.college} – ${c.name}`, "Fall 2027")}</div></article>`).join("")}</div>`).join("")}
+      ${O.courses.slice(1).map((g, i) => group(g, i + 1)).join("")}
       <p class="muted small">Checked December 2026. Fees and dates can change, so confirm with each college. A course does not guarantee a job or a work visa; ask the international office about current rules.</p>`;
     },
 
@@ -235,7 +246,10 @@
         <h3>${esc(t)}</h3><div class="college">${esc(where)}</div><p class="why">${label}${esc(note)}</p></article>`).join("")}</div>`;
       return `<section class="hero"><h2>About ${esc(A.name)}</h2><p>${esc(A.line)}</p></section>
       <h2 class="sec">Education</h2>${cards(A.education, "blue", "")}
+      <h2 class="sec">Subjects in her MA</h2><div class="cards">${A.coursework.map(([s, list]) => `<article class="card opt blue"><h3>${esc(s)}</h3><ul class="plan">${list.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></article>`).join("")}</div>
+      <h2 class="sec">How her subjects help</h2>${cards(A.links.map(([t, n]) => [t, "", n]), "green", "")}
       <h2 class="sec">Experience</h2>${cards(A.experience, "green", "")}
+      <h2 class="sec">Skills</h2><section class="card"><div class="pills">${A.skills.map((s) => `<span class="pill green">${esc(s)}</span>`).join("")}</div><p>${esc(A.strengths)}</p></section>
       <h2 class="sec">Her goals</h2><section class="card"><ul class="plan">${A.goals.map((g) => `<li>${esc(g)}</li>`).join("")}</ul></section>`;
     },
 
