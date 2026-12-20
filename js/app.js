@@ -35,6 +35,9 @@
   };
   const stemPill = (s) => `<span class="pill ${String(s).startsWith("YES") ? "green" : ["Likely", "Possibly", "Ask", "No (confirm)"].includes(s) ? "amber" : "grey"}">STEM: ${esc(s)}</span>`;
   const chancePill = (c) => `<span class="pill ${c === "Likely" ? "green" : c === "Target" ? "blue" : "amber"}">${esc(c)}</span>`;
+  const remindBtn = (due, title, track) => !due ? "" : state.tasks.some((t) => t.title === title)
+    ? `<a class="btn ghost" href="#timeline">In timeline</a>`
+    : `<button class="ghost" data-remind="${esc(title)}" data-due="${esc(due)}" data-group="${esc(track)}">+ Add to timeline</button>`;
   function toast(msg, bad) {
     const t = $("#toast"); t.textContent = msg; t.className = "toast" + (bad ? " bad" : "");
     clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.add("hidden"), 2600);
@@ -160,6 +163,70 @@
             <button class="ghost" data-compose="${p.id}">Inquiry email</button></div>
         </article>`;
       }).join("")}</section>`;
+    },
+
+    stem() {
+      const isYes = (p) => String(p.stem).startsWith("YES");
+      const isNo = (p) => ["No", "n/a"].includes(p.stem);
+      const groups = [
+        ["STEM courses", "The college says these are STEM. STEM graduates on an F-1 visa can apply for 24 extra months of work (OPT) after the usual 12.", state.programs.filter(isYes)],
+        ["Maybe STEM – ask the college", "Not confirmed. Ask admissions for the CIP code before relying on it.", state.programs.filter((p) => !isYes(p) && !isNo(p))],
+        ["Not STEM", "Mostly counseling and therapy courses.", state.programs.filter(isNo)]
+      ];
+      const cost = (p) => Number(p.tuition_total) || Infinity;
+      return `<section class="card"><h2>STEM courses and fees</h2>
+        <p class="muted small">Cheapest first; courses without a tuition total are last. Total = tuition + living ($${LIVING.toLocaleString("en-US")}/yr × years), before scholarships. All fees are estimates – confirm with each college.</p>
+        <div class="pills">${groups.map(([h, , l], i) => `<span class="pill ${["green", "amber", "grey"][i]}">${h}: ${l.length}</span>`).join("")}</div></section>
+      ${groups.map(([h, note, l]) => `<section class="card"><h2>${h} (${l.length})</h2><p class="muted small">${note}</p>
+        <div class="table-wrap"><table><thead><tr><th>Course</th><th>STEM</th><th>Tuition (est.)</th><th>Years</th><th>Total with living</th><th>Application fee</th></tr></thead><tbody>
+        ${[...l].sort((a, b) => (cost(a) === cost(b) ? 0 : cost(a) - cost(b))).map((p) => { const t = Number(p.tuition_total); return `<tr>
+          <td><b>${esc(p.college)}</b><br><span class="small">${esc(p.name)}</span></td>
+          <td>${stemPill(p.stem)}<div class="muted small">${esc(p.stem_note)}</div></td>
+          <td>${t ? `<b>${money(t)}</b>` : ""}<div class="muted small">${esc(p.tuition_basis)}</div></td>
+          <td>${esc(p.years)}</td>
+          <td>${t ? money(t + LIVING * Number(p.years || 0)) : '<span class="muted small">Ask college</span>'}</td>
+          <td>${esc(p.app_fee)}</td></tr>`; }).join("")}
+        </tbody></table></div></section>`).join("")}`;
+    },
+
+    options() {
+      const O = window.OPTIONS;
+      return `<section class="hero"><h2>Her best options in the USA</h2>
+        <p>Careers that fit her psychology degree and counseling experience, and good-value courses that lead there.</p>
+        <div class="hero-links"><button data-jump="o-paths">Career paths</button>${O.courses.map((g, i) => `<button data-jump="o-c${i}">${esc(g.group)}</button>`).join("")}</div></section>
+      <h2 class="sec" id="o-paths">Careers that fit her</h2>
+      <p class="muted sec-note">Pay is the US middle salary for the job (US Bureau of Labor Statistics), not a starting salary.</p>
+      <div class="cards">${O.paths.map((p) => `<article class="card opt blue">
+        <h3>${esc(p.name)}</h3>
+        <div class="price">${p.pay ? `${esc(p.pay)}<small> / year</small>` : esc(p.growth)}</div>
+        ${p.pay ? `<div class="pills"><span class="pill ${/1[0-9]%/.test(p.growth) ? "green" : "grey"}">${esc(p.growth)}</span></div>` : ""}
+        <p class="why">${esc(p.fit)}</p>
+        <dl class="kv"><dt>What it needs</dt><dd>${esc(p.need)}</dd><dt>Study</dt><dd>${esc(p.study)}</dd></dl>
+        <div class="actions"><a class="btn ghost" href="${esc(p.src)}" target="_blank" rel="noopener">Source</a></div></article>`).join("")}</div>
+      ${O.courses.map((g, i) => `<h2 class="sec" id="o-c${i}">${esc(g.group)}</h2><p class="muted sec-note">${esc(g.note)}</p>
+      <div class="cards">${g.items.map((c) => `<article class="card opt ${["green", "amber", "blue"][i]}">
+        <div class="prog-head"><span class="college">${esc(c.college)}</span>${stemPill(c.stem)}</div>
+        <h3>${esc(c.name)}</h3><div class="muted small">${esc(c.place)}</div>
+        <div class="price">${esc(c.price)}</div><div class="muted small">${esc(c.priceNote)}</div>
+        <p class="why"><b>Why it fits:</b> ${esc(c.fit)}</p>
+        <dl class="kv"><dt>Jobs after</dt><dd>${esc(c.jobs)}</dd><dt>Apply by</dt><dd><b>${esc(c.deadline)}</b></dd><dt>Length</dt><dd>${esc(c.length)}</dd><dt>You need</dt><dd>${esc(c.need)}</dd><dt>Tip</dt><dd>${esc(c.tip)}</dd></dl>
+        <div class="actions"><a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">College page</a>${remindBtn(c.due, `Apply: ${c.college} – ${c.name}`, "Fall 2027")}</div></article>`).join("")}</div>`).join("")}
+      <p class="muted small">Checked December 2026. Fees and dates can change, so confirm with each college. A course does not guarantee a job or a work visa; ask the international office about current rules.</p>`;
+    },
+
+    scholarships() {
+      const O = window.OPTIONS;
+      return `<section class="hero"><h2>Scholarships</h2>
+        <p>Grouped by when she can apply. Start with the first group: no college admission is needed yet.</p>
+        <div class="hero-links">${O.scholarships.map((g, i) => `<button data-jump="s-${i}">${esc(g.group)} (${g.items.length})</button>`).join("")}</div></section>
+      ${O.scholarships.map((g, i) => `<h2 class="sec" id="s-${i}">${esc(g.group)}</h2><p class="muted sec-note">${esc(g.note)}</p>
+      <div class="cards">${g.items.map((s) => `<article class="card opt ${g.tone}">
+        <div class="pills"><span class="pill ${g.tone}">${esc(s.type)}</span></div>
+        <h3>${esc(s.name)}</h3><div class="price">${esc(s.amount)}</div>
+        <dl class="kv"><dt>When</dt><dd><b>${esc(s.when)}</b></dd><dt>Who</dt><dd>${esc(s.who)}</dd><dt>How</dt><dd>${esc(s.how)}</dd><dt>Check</dt><dd>${esc(s.check)}</dd></dl>
+        <div class="actions"><a class="btn" href="${esc(s.url)}" target="_blank" rel="noopener">Official page</a>${remindBtn(s.due, s.dueText || `Scholarship: ${s.name}`, "Scholarship")}</div></article>`).join("")}</div>`).join("")}
+      <section class="card"><h2>Not for her</h2><p class="muted">${esc(O.skip)}</p></section>
+      <p class="muted small">Checked December 2026. Confirm dates and rules on each official page before applying.</p>`;
     },
 
     applications() {
@@ -454,6 +521,12 @@ Rajvi [Surname]
     if (b.dataset.track) {
       const pid = Number(b.dataset.track);
       if (!appFor(pid)) await add("applications", { program_id: pid, status: "Researching", lors_received: 0, sop_done: false, transcripts_sent: false, ielts_sent: false }, "Now tracking");
+      render();
+    } else if (b.dataset.jump) {
+      document.getElementById(b.dataset.jump).scrollIntoView({ behavior: "smooth" });
+    } else if (b.dataset.remind) {
+      b.disabled = true;
+      await add("tasks", { due: b.dataset.due, track: b.dataset.group, title: b.dataset.remind, done: false }, "Added to timeline");
       render();
     } else if (b.dataset.compose) {
       location.hash = "#emails"; setTimeout(() => { $("#em-prog").value = b.dataset.compose; syncTemplate(); }, 0);
