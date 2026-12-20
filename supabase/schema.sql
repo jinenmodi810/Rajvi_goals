@@ -16,7 +16,8 @@ create table if not exists programs (
   notes text, url text,
   tuition_total numeric, years numeric, tuition_basis text, app_fee text,
   scholarship text, spring2028 text, chance text, fit text,
-  stem text, stem_note text, criteria text, email text, other_contacts text
+  stem text, stem_note text, criteria text, email text, other_contacts text,
+  brochures jsonb default '[]'::jsonb
 );
 
 create table if not exists applications (

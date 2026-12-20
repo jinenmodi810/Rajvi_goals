@@ -68,6 +68,12 @@
   }
 
   // ---------- views ----------
+
+  // Brochure / official course document links for a course.
+  function brochureLinks(list) {
+    if (!list || !list.length) return "";
+    return `<div class="brochures"><b>Brochure & course details:</b> ${list.map((b) => `<a class="chip" href="${esc(b.url)}" target="_blank" rel="noopener">${/pdf|word/i.test(b.label) ? "📄 " : "🔗 "}${esc(b.label)}</a>`).join(" ")}</div>`;
+  }
   const views = {
     dashboard() {
       const apps = state.applications;
@@ -140,6 +146,7 @@
             <dt>Tuition (est.)</dt><dd>${p.tuition_total ? money(p.tuition_total) : esc(p.tuition_basis)}</dd>
             <dt>Email</dt><dd>${String(p.email).includes("@") ? `<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>` : esc(p.email)}</dd>
           </dl>
+          ${brochureLinks(p.brochures)}
           <details><summary>All details</summary>
             <dl class="kv">
               <dt>Degree / length</dt><dd>${esc(p.degree)} · ${esc(p.length)}</dd>
@@ -201,6 +208,7 @@
         <div class="price">${esc(c.price)}</div><div class="muted small">${esc(c.priceNote)}</div>
         <p class="why"><b>Why it fits:</b> ${esc(c.fit)}</p>
         <dl class="kv"><dt>Jobs after</dt><dd>${esc(c.jobs)}</dd><dt>Apply by</dt><dd><b>${esc(c.deadline)}</b></dd><dt>Length</dt><dd>${esc(c.length)}</dd><dt>You need</dt><dd>${esc(c.need)}</dd><dt>Tip</dt><dd>${esc(c.tip)}</dd></dl>
+        ${brochureLinks((O.brochureFor || {})[`${c.college}|${c.name}`])}
         <div class="actions"><a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">College page</a>${remindBtn(c.due, `Apply: ${c.college} – ${c.name}`, "Fall 2027")}</div></article>`).join("")}</div>`;
       return `<section class="hero"><h2>Her best options in Chicago</h2>
         <p>The final shortlist, the jobs it leads to, and other Chicago routes.</p>

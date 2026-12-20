@@ -27,6 +27,7 @@ js/options.js         Best Options and Scholarships content (edit here)
 js/seed.js            program research data (used for demo mode)
 supabase/schema.sql   tables + security rules
 supabase/seed.sql     program data, document checklist, timeline
+supabase/add_brochures.sql  adds missing courses + brochure links (run after seed.sql, and after every update)
 apps-script/Code.gs   Google Drive upload endpoint (Google Apps Script)
 ```
 
@@ -41,6 +42,7 @@ Locally: `python3 -m http.server 8000` in this folder, then open http://localhos
 1. Create a free account at https://supabase.com → **New project** (any name, e.g. `rajvi-tracker`; choose a region near Chicago or Mumbai; save the database password somewhere safe).
 2. **SQL Editor → New query** → paste all of `supabase/schema.sql` → **Run**.
 3. New query → paste all of `supabase/seed.sql` → **Run**.
+   Then a new query → paste all of `supabase/add_brochures.sql` → **Run** (adds every course and its brochure links).
 4. New query → add the two people allowed to sign in (use your real emails) → **Run**:
    ```sql
    insert into allowed_users (email) values ('you@example.com'), ('rajvi@example.com');

@@ -30,7 +30,21 @@ window.SEED = {
    "stem_note": "Official: MAPSS-Psychology is on the DHS STEM list (only Psychology & QMSA pathways are STEM).",
    "criteria": "Bachelor's; transcripts; 3 recommenders; candidate statement on research interests; psychology writing sample; CV; IELTS 7.0 in every section; GRE optional. Psychology concentration is highly selective and research-only (no clinical training).",
    "email": "ssd-admissions@uchicago.edu",
-   "other_contacts": "Sparkle Dalphinis, Director of Graduate Admissions – sdalphinis@uchicago.edu"
+   "other_contacts": "Sparkle Dalphinis, Director of Graduate Admissions – sdalphinis@uchicago.edu",
+   "brochures": [
+    {
+     "label": "Course page",
+     "url": "https://mapss.uchicago.edu/apply/application-requirements"
+    },
+    {
+     "label": "MAPSS curriculum",
+     "url": "https://mapss.uchicago.edu/node/23028"
+    },
+    {
+     "label": "UChicago graduate brochure (PDF)",
+     "url": "https://grad.uchicago.edu/wp-content/uploads/2020/06/UChicagoGRAD-Graduate-Admissions-Brochure-Maximize-Your-Experience.pdf"
+    }
+   ]
   },
   {
    "id": 2,
@@ -61,7 +75,21 @@ window.SEED = {
    "stem_note": "Counseling-licensure track; not listed as STEM – confirm CIP code with Northwestern OISS.",
    "criteria": "Courses in affective, biological, cognitive & social psychology (syllabi needed); GPA 3.2+; exposure to clinical populations; 3 letters (psychologists preferred); 1–2 page academic statement + personal statement; English test; virtual individual & group interviews; GRE not accepted.",
    "email": "clinpsych_admissions@northwestern.edu",
-   "other_contacts": "Director of Graduate Studies: Dr. Jason Washburn · Financial aid: gradfinaid@northwestern.edu"
+   "other_contacts": "Director of Graduate Studies: Dr. Jason Washburn · Financial aid: gradfinaid@northwestern.edu",
+   "brochures": [
+    {
+     "label": "Course page",
+     "url": "https://www.psychiatry.northwestern.edu/education/clinical-psychology-ma.html"
+    },
+    {
+     "label": "Course catalog",
+     "url": "https://catalogs.northwestern.edu/tgs/clinical-psychology/clinical-psychology-ma"
+    },
+    {
+     "label": "MA student handbook (PDF, 2019–22)",
+     "url": "https://www.psychiatry.northwestern.edu/docs/ma-student-handbook_2019-2022.pdf"
+    }
+   ]
   },
   {
    "id": 3,
@@ -92,7 +120,25 @@ window.SEED = {
    "stem_note": "Counseling program – counseling CIP codes are not on the DHS STEM list.",
    "criteria": "Bachelor's; TGS application + program-specific application; $95 fee; letters; statements; English test; background check after conditional admission. About 30 students/year.",
    "email": "COUNAdmissions@family-institute.org",
-   "other_contacts": "Phone 847-733-4300"
+   "other_contacts": "Phone 847-733-4300",
+   "brochures": [
+    {
+     "label": "Course page",
+     "url": "https://www.family-institute.org/graduate-education/master-arts-counseling"
+    },
+    {
+     "label": "Course catalog (PDF)",
+     "url": "https://catalogs.northwestern.edu/tgs/counseling/counseling.pdf"
+    },
+    {
+     "label": "Program application, Fall 2026 (PDF)",
+     "url": "https://www.family-institute.org/sites/default/files/MAC%20%20Program%20Application%20Fall%202026.pdf"
+    },
+    {
+     "label": "Courses & curriculum",
+     "url": "https://family-institute.org/graduate-education/master-arts-counseling/courses-curriculum"
+    }
+   ]
   },
   {
    "id": 4,
@@ -123,7 +169,21 @@ window.SEED = {
    "stem_note": "Marriage & family therapy – not STEM.",
    "criteria": "Bachelor's; essays (why MFT, why Northwestern); $95 fee; letters; English test.",
    "email": "MSFTAdmissions@family-institute.org",
-   "other_contacts": "Licensure questions: Dr. Mudita Rastogi – mrastogi@family-institute.org"
+   "other_contacts": "Licensure questions: Dr. Mudita Rastogi – mrastogi@family-institute.org",
+   "brochures": [
+    {
+     "label": "Course page",
+     "url": "https://www.family-institute.org/graduate-education/master-science-marriage-family-therapy"
+    },
+    {
+     "label": "Program manual (PDF, 2024)",
+     "url": "https://www.family-institute.org/sites/default/files/MSFT%20Academic%20Program%20Manual%202024%20-%20WEBSITE.pdf"
+    },
+    {
+     "label": "Program application, Fall 2026 (PDF)",
+     "url": "https://www.family-institute.org/sites/default/files/MSMFT%20Program%20Application%20Fall%202026_0.pdf"
+    }
+   ]
   },
   {
    "id": 5,
@@ -154,7 +214,21 @@ window.SEED = {
    "stem_note": "Social psychology CIP codes are on the DHS list and third-party sites say STEM – Loyola page does not say; ask.",
    "criteria": "Bachelor's; transcripts; letters; statement; 30-credit research MA with empirical thesis. Confirm it is open.",
    "email": "gpem@luc.edu",
-   "other_contacts": "Documents: gradapp@luc.edu · 312-915-7900"
+   "other_contacts": "Documents: gradapp@luc.edu · 312-915-7900",
+   "brochures": [
+    {
+     "label": "Course page",
+     "url": "https://luc.edu/psychology/maphdinsocialpsychology-welcome/"
+    },
+    {
+     "label": "Course catalog (PDF)",
+     "url": "https://catalog.luc.edu/graduate-professional/graduate-school/arts-sciences/psychology/applied-social-psychology-ma/applied-social-psychology-ma.pdf"
+    },
+    {
+     "label": "Program handbook, Fall 2026 (Word)",
+     "url": "https://www.luc.edu/media/lucedu/psychology/pdfs/Applied%20Social%20Psychology%20Graduate%20Program%20Handbook%202026.doc"
+    }
+   ]
   },
   {
    "id": 6,
@@ -185,7 +259,21 @@ window.SEED = {
    "stem_note": "Counseling – not STEM.",
    "criteria": "3.0 GPA; 2 letters; résumé/CV; 1–3 page statement of purpose (academic & research interests, goals, experiences that shaped her view of social justice); transcripts + credential evaluation; English test. No GRE/interview listed.",
    "email": "gpem@luc.edu",
-   "other_contacts": "Program contact: Dr. Elizabeth Vera – evera@luc.edu · transcripts to gradapp@luc.edu"
+   "other_contacts": "Program contact: Dr. Elizabeth Vera – evera@luc.edu · transcripts to gradapp@luc.edu",
+   "brochures": [
+    {
+     "label": "Course page",
+     "url": "https://luc.edu/education/masters/med-community-counseling/"
+    },
+    {
+     "label": "Counseling student handbook 2025–26 (PDF)",
+     "url": "https://catalog.luc.edu/graduate-professional/education/counseling-psychology/school-counseling-med/AY2526_Masters_Handbook.pdf"
+    },
+    {
+     "label": "Course catalog",
+     "url": "https://catalog.luc.edu/graduate-professional/education/community-counseling-med/"
+    }
+   ]
   },
   {
    "id": 7,
@@ -216,7 +304,17 @@ window.SEED = {
    "stem_note": "Counseling – not STEM.",
    "criteria": "Similar to MEd; research-oriented – confirm.",
    "email": "gpem@luc.edu",
-   "other_contacts": "Program contact: Dr. Elizabeth Vera – evera@luc.edu"
+   "other_contacts": "Program contact: Dr. Elizabeth Vera – evera@luc.edu",
+   "brochures": [
+    {
+     "label": "Course page",
+     "url": "https://luc.edu/education/masters/ma-community-counseling/"
+    },
+    {
+     "label": "Counseling student handbook 2025–26 (PDF)",
+     "url": "https://catalog.luc.edu/graduate-professional/education/counseling-psychology/school-counseling-med/AY2526_Masters_Handbook.pdf"
+    }
+   ]
   },
   {
    "id": 8,
@@ -247,7 +345,17 @@ window.SEED = {
    "stem_note": "Official: DePaul says this is a STEM-designated program.",
    "criteria": "Grades, GRE (recommended), letters, faculty-student fit; 6+ psychology courses incl. statistics & research methods; choose 'Psychology Graduate Programs' application.",
    "email": "cshgrad@depaul.edu",
-   "other_contacts": "Phone (773) 325-7315"
+   "other_contacts": "Phone (773) 325-7315",
+   "brochures": [
+    {
+     "label": "Course page",
+     "url": "https://www.depaul.edu/academics/programs/psychology-ms/admission-requirements"
+    },
+    {
+     "label": "Degree requirements",
+     "url": "https://csh.depaul.edu/academics/psychology/graduate/psychology-ms/Pages/degree-requirements.aspx"
+    }
+   ]
   },
   {
    "id": 9,
@@ -278,7 +386,17 @@ window.SEED = {
    "stem_note": "I-O psychology (CIP 42.2804) is on the DHS list; DePaul page does not say – confirm.",
    "criteria": "Bachelor's; statistics/methods background; letters; statement; GRE – confirm. Deadline May 1.",
    "email": "cshgrad@depaul.edu",
-   "other_contacts": "Phone (773) 325-7315"
+   "other_contacts": "Phone (773) 325-7315",
+   "brochures": [
+    {
+     "label": "Course page",
+     "url": "https://www.depaul.edu/academics/programs/industrial-organizational-psychology-ms"
+    },
+    {
+     "label": "Course catalog (PDF)",
+     "url": "https://catalog.depaul.edu/programs/industrial-organizational-psychology-ms/industrial-organizational-psychology-ms.pdf"
+    }
+   ]
   },
   {
    "id": 10,
@@ -309,7 +427,21 @@ window.SEED = {
    "stem_note": "Not stated – ask DePaul.",
    "criteria": "Application, résumé, personal statement, GRE scores, letters, transcripts, list of psychology courses, community-psychology volunteer/work experience.",
    "email": "cshgrad@depaul.edu",
-   "other_contacts": "Program director: Dr. Olya Glantsman – oglantsm@depaul.edu"
+   "other_contacts": "Program director: Dr. Olya Glantsman – oglantsm@depaul.edu",
+   "brochures": [
+    {
+     "label": "Course page",
+     "url": "https://www.depaul.edu/academics/programs/community-psychology-ms/admission-requirements"
+    },
+    {
+     "label": "Brochure (PDF, 2019)",
+     "url": "https://csh.depaul.edu/academics/psychology/Documents/MS%20in%20Community%20Psychology%20-%20brochure%20-%20June%2017,%202019.pdf"
+    },
+    {
+     "label": "Course catalog (PDF)",
+     "url": "https://catalog.depaul.edu/programs/community-psychology-ms/community-psychology-ms.pdf"
+    }
+   ]
   },
   {
    "id": 11,
@@ -340,7 +472,17 @@ window.SEED = {
    "stem_note": "Counseling – not STEM.",
    "criteria": "Bachelor's; essay on short- and long-term goals and why DePaul; letters; transcripts; interview; $75 international fee.",
    "email": "edgradadmissions@depaul.edu",
-   "other_contacts": "Phone (773) 325-4405"
+   "other_contacts": "Phone (773) 325-4405",
+   "brochures": [
+    {
+     "label": "Course page",
+     "url": "https://www.depaul.edu/academics/programs/counseling-mamed"
+    },
+    {
+     "label": "Clinical Mental Health catalog (PDF)",
+     "url": "https://catalog.depaul.edu/programs/counseling-ma/clinical-mental-health-specialty-area-counseling-ma-med/clinical-mental-health-specialty-area-counseling-ma-med.pdf"
+    }
+   ]
   },
   {
    "id": 12,
@@ -348,7 +490,7 @@ window.SEED = {
    "name": "MS in Industrial-Organizational Psychology",
    "degree": "MS",
    "track": "Workplace / HR / analytics",
-   "length": "Check catalog",
+   "length": "36 credits; about 21 months full-time",
    "deadline_text": "Priority Feb 15; rolling until May 1 (fall entry only)",
    "deadline": "2027-02-15",
    "ielts": "6.5 (min 6.0 each band; IELTS Online NOT accepted)",
@@ -359,9 +501,9 @@ window.SEED = {
    "licensure": "No",
    "notes": "GPA 3.0, 2–3 LORs, professional statement. STEM status is a big plus for work in the U.S. after graduating.",
    "url": "https://www.iit.edu/academics/programs/industrial-organizational-psychology-ms",
-   "tuition_total": 63525,
+   "tuition_total": 69300,
    "years": 2,
-   "tuition_basis": "≈33 credits × $1,925 (most IIT master's are 30–36 credits; confirm)",
+   "tuition_basis": "36 credits × $1,925 (2026-27 rate)",
    "app_fee": "$100",
    "scholarship": "Limited merit scholarships from department / Office of Graduate Admission – ask at application.",
    "spring2028": "No – Fall entry only",
@@ -371,7 +513,17 @@ window.SEED = {
    "stem_note": "Official: STEM-designated, meets F-1 requirements.",
    "criteria": "Bachelor's; GPA 3.0; 2–3 letters; professional statement; transcripts.",
    "email": "grad.admission@illinoistech.edu",
-   "other_contacts": "312-567-3020 · I-O director of graduate studies: Dr. Roya Ayman (email on psychology faculty page)"
+   "other_contacts": "312-567-3020 · I-O director of graduate studies: Dr. Roya Ayman (email on psychology faculty page)",
+   "brochures": [
+    {
+     "label": "Course page",
+     "url": "https://www.iit.edu/academics/programs/industrial-organizational-psychology-ms"
+    },
+    {
+     "label": "Course catalog (PDF)",
+     "url": "https://catalog.iit.edu/graduate/colleges/science-letters/psychology/ms-industrial-organizational-psychology/ms-industrial-organizational-psychology.pdf"
+    }
+   ]
   },
   {
    "id": 13,
@@ -402,7 +554,21 @@ window.SEED = {
    "stem_note": "Counseling – not STEM.",
    "criteria": "Bachelor's with 18+ credit hours in psychology or related field; GPA 3.0; 2 letters; professional statement; transcripts; virtual interview for finalists; GRE not required.",
    "email": "grad.admission@illinoistech.edu",
-   "other_contacts": "Counseling & Rehabilitation Science director: Dr. Eun-Jeong Lee (email on faculty page)"
+   "other_contacts": "Counseling & Rehabilitation Science director: Dr. Eun-Jeong Lee (email on faculty page)",
+   "brochures": [
+    {
+     "label": "Course page",
+     "url": "https://www.iit.edu/academics/programs/masters-in-clinical-counseling"
+    },
+    {
+     "label": "Course catalog (PDF)",
+     "url": "https://catalog.iit.edu/graduate/colleges/science-letters/psychology/ms-clinical-counseling/ms-clinical-counseling.pdf"
+    },
+    {
+     "label": "Program manual 2023–24 (PDF)",
+     "url": "https://www.iit.edu/sites/default/files/2023-08/clinical-counseling-program-manual-23-24.pdf"
+    }
+   ]
   },
   {
    "id": 14,
@@ -433,7 +599,17 @@ window.SEED = {
    "stem_note": "Counseling – not STEM.",
    "criteria": "Holistic review; personal statement; letters; résumé; transcripts.",
    "email": "international@thechicagoschool.edu",
-   "other_contacts": "International office (from school forms) – also ask for the International Admissions counselor · 800-595-6938"
+   "other_contacts": "International office (from school forms) – also ask for the International Admissions counselor · 800-595-6938",
+   "brochures": [
+    {
+     "label": "Course page (Chicago)",
+     "url": "https://www.thechicagoschool.edu/chicago/programs/ma-clinical-mental-health-counseling/"
+    },
+    {
+     "label": "Program overview",
+     "url": "https://www.thechicagoschool.edu/learn/m-a-clinical-mental-health-counseling/"
+    }
+   ]
   },
   {
    "id": 15,
@@ -464,7 +640,13 @@ window.SEED = {
    "stem_note": "Not stated – ask.",
    "criteria": "As above.",
    "email": "international@thechicagoschool.edu",
-   "other_contacts": "As above"
+   "other_contacts": "As above",
+   "brochures": [
+    {
+     "label": "Master's programs list",
+     "url": "https://www.thechicagoschool.edu/academics/degrees/masters/"
+    }
+   ]
   },
   {
    "id": 16,
@@ -495,7 +677,13 @@ window.SEED = {
    "stem_note": "Official: MA I/O (CIP 42.2804) is STEM OPT eligible at The Chicago School.",
    "criteria": "Personal statement; 2 letters; résumé; transcripts.",
    "email": "international@thechicagoschool.edu",
-   "other_contacts": "As above"
+   "other_contacts": "As above",
+   "brochures": [
+    {
+     "label": "Program overview",
+     "url": "https://www.thechicagoschool.edu/learn/ma-industrial-organizational-psychology/"
+    }
+   ]
   },
   {
    "id": 17,
@@ -526,7 +714,21 @@ window.SEED = {
    "stem_note": "Counseling – not STEM.",
    "criteria": "Transcripts (electronic to admissions@adler.edu); statement; letters; résumé; English test or waiver request.",
    "email": "admissions@adler.edu",
-   "other_contacts": "Phone 312-662-4000"
+   "other_contacts": "Phone 312-662-4000",
+   "brochures": [
+    {
+     "label": "Course page",
+     "url": "https://www.adler.edu/program/clinical-mental-health-counseling-chicago/"
+    },
+    {
+     "label": "Program handbook 2024–25 (PDF)",
+     "url": "https://publicdocs.adler.edu/LMS/CMHC_Orientation/CMHC%20Program%20Handbook%20Fall%202024.pdf"
+    },
+    {
+     "label": "Admissions guide (PDF)",
+     "url": "https://www.adler.edu/wp-content/uploads/2025/09/72500-Admissions_Guide.pdf"
+    }
+   ]
   },
   {
    "id": 18,
@@ -541,9 +743,9 @@ window.SEED = {
    "toefl": "92",
    "other_tests": "PTE 66",
    "gre": "Check",
-   "visa": "Confirm F-1",
+   "visa": "Check – may be Vancouver (Canada) only",
    "licensure": "No",
-   "notes": "",
+   "notes": "This course launched on Adler's VANCOUVER campus in Fall 2025 – ask Adler whether it is offered in Chicago before applying.",
    "url": "https://www.adler.edu/?p=797",
    "tuition_total": null,
    "years": 2,
@@ -557,7 +759,17 @@ window.SEED = {
    "stem_note": "Not stated – ask.",
    "criteria": "As above.",
    "email": "admissions@adler.edu",
-   "other_contacts": "Phone 312-662-4000"
+   "other_contacts": "Phone 312-662-4000",
+   "brochures": [
+    {
+     "label": "Course page",
+     "url": "https://www.adler.edu/?p=797"
+    },
+    {
+     "label": "Admissions guide (PDF)",
+     "url": "https://www.adler.edu/wp-content/uploads/2025/09/72500-Admissions_Guide.pdf"
+    }
+   ]
   },
   {
    "id": 19,
@@ -588,7 +800,17 @@ window.SEED = {
    "stem_note": "Clinical/counseling – not STEM.",
    "criteria": "Bachelor's; transcripts (to admissionforms@roosevelt.edu); statement; letters; English score dated within 6 months; GRE not required for international students.",
    "email": "gradadmission@roosevelt.edu",
-   "other_contacts": "International: international@roosevelt.edu · Tze Teck Sim, Assoc. Director International Admission – tsim@roosevelt.edu (WhatsApp +1 312 965 1750)"
+   "other_contacts": "International: international@roosevelt.edu · Tze Teck Sim, Assoc. Director International Admission – tsim@roosevelt.edu (WhatsApp +1 312 965 1750)",
+   "brochures": [
+    {
+     "label": "Course page",
+     "url": "https://www.roosevelt.edu/programs/clinical-psychology-counseling-practice-ma"
+    },
+    {
+     "label": "Course catalog (PDF)",
+     "url": "https://catalog.roosevelt.edu/graduate/humanities-education-social-sciences/clinical-psychology-counseling-practice-ma/clinical-psychology-counseling-practice-ma.pdf"
+    }
+   ]
   },
   {
    "id": 20,
@@ -619,7 +841,17 @@ window.SEED = {
    "stem_note": "Official: the program page says full-time study meets F-1 rules and is STEM designated. Get the CIP code in writing.",
    "criteria": "3.0 GPA; 18 undergraduate psychology credits including statistics and research methods; letter of intent; transcripts.",
    "email": "gradadmission@roosevelt.edu",
-   "other_contacts": "As above"
+   "other_contacts": "As above",
+   "brochures": [
+    {
+     "label": "Course page",
+     "url": "https://www.roosevelt.edu/masters-industrialorganizational-psychology-ma"
+    },
+    {
+     "label": "Course catalog (PDF)",
+     "url": "https://catalog.roosevelt.edu/graduate/humanities-education-social-sciences/industrial-organizational-psychology-ma/industrial-organizational-psychology-ma.pdf"
+    }
+   ]
   },
   {
    "id": 21,
@@ -650,7 +882,13 @@ window.SEED = {
    "stem_note": "PhD",
    "criteria": "Research-focused PhD application.",
    "email": "Check UIC Psychology page",
-   "other_contacts": ""
+   "other_contacts": "",
+   "brochures": [
+    {
+     "label": "Course page",
+     "url": "https://catalog.uic.edu/gcat/colleges-schools/liberal-arts-sciences/psch/phd/"
+    }
+   ]
   },
   {
    "id": 22,
@@ -681,7 +919,17 @@ window.SEED = {
    "stem_note": "Counseling – not STEM.",
    "criteria": "Check program page.",
    "email": "Check CSU Graduate School page",
-   "other_contacts": ""
+   "other_contacts": "",
+   "brochures": [
+    {
+     "label": "Application page",
+     "url": "https://csu.edu/graduateschool/graduateadmissions/applications/MA_counseling.htm"
+    },
+    {
+     "label": "Clinical Mental Health track brochure (PDF)",
+     "url": "https://www.csu.edu/graduateschool/admissions/documents/ClinicalBrochure.pdf"
+    }
+   ]
   },
   {
    "id": 23,
@@ -712,7 +960,21 @@ window.SEED = {
    "licensure": "No",
    "toefl": "Check",
    "other_tests": "Check",
-   "other_contacts": ""
+   "other_contacts": "",
+   "brochures": [
+    {
+     "label": "Course page",
+     "url": "https://business.uic.edu/graduate/degrees/master-science-business-analytics"
+    },
+    {
+     "label": "Course catalog (PDF)",
+     "url": "https://catalog.uic.edu/gcat/colleges-schools/business-administration/bus-anal/ms/ms.pdf"
+    },
+    {
+     "label": "UIC Business viewbook",
+     "url": "https://issuu.com/uicbusiness/docs/fa24liautaudviewbook-mb-11-12-24"
+    }
+   ]
   },
   {
    "id": 24,
@@ -743,7 +1005,17 @@ window.SEED = {
    "licensure": "No",
    "toefl": "Check",
    "other_tests": "Check",
-   "other_contacts": ""
+   "other_contacts": "",
+   "brochures": [
+    {
+     "label": "Course page",
+     "url": "https://www.depaul.edu/academics/programs/ms-in-human-computer-interaction"
+    },
+    {
+     "label": "Course catalog (PDF)",
+     "url": "https://catalog.depaul.edu/programs/human-computer-interaction-ms/human-computer-interaction-ms.pdf"
+    }
+   ]
   },
   {
    "id": 25,
@@ -774,7 +1046,17 @@ window.SEED = {
    "licensure": "No",
    "toefl": "Check",
    "other_tests": "Check",
-   "other_contacts": ""
+   "other_contacts": "",
+   "brochures": [
+    {
+     "label": "Course page",
+     "url": "https://www.iit.edu/academics/programs/people-analytics-ms"
+    },
+    {
+     "label": "Course catalog (PDF)",
+     "url": "https://catalog.iit.edu/graduate/colleges/science-letters/psychology/ms-people-analytics/ms-people-analytics.pdf"
+    }
+   ]
   },
   {
    "id": 26,
@@ -805,7 +1087,66 @@ window.SEED = {
    "stem_note": "Official: Elmhurst lists the M.S. in I/O Psychology as STEM-designated and F-1 eligible.",
    "criteria": "Bachelor's degree (regionally accredited or equivalent); 4 prerequisite courses – Intro to Psychology, Statistics, Research Methods, Intro to I/O Psychology (or equivalents); 3 letters, résumé and statement of purpose (per Peterson's – confirm); credential evaluation (WES etc.); IELTS 6.5; Declaration of Finances + tuition deposit before the I-20.",
    "email": "admit@elmhurst.edu",
-   "other_contacts": "Office of Admission (630) 617-3400 · Program director: Dr. Jessica Sim · Transcripts: transcripts4eu@elmhurst.edu"
+   "other_contacts": "Office of Admission (630) 617-3400 · Program director: Dr. Jessica Sim · Transcripts: transcripts4eu@elmhurst.edu",
+   "brochures": [
+    {
+     "label": "Course page",
+     "url": "https://www.elmhurst.edu/academics/departments/psychology/programs/industrial-organizational-psychology/"
+    },
+    {
+     "label": "Program sheet 2026 (PDF)",
+     "url": "https://www.elmhurst.edu/wp-content/uploads/2026/03/ADM_2026_GR_MIOP_ProgramSheet-V2.pdf"
+    },
+    {
+     "label": "Program info page",
+     "url": "https://www.elmhurst.edu/MIOPInfo"
+    }
+   ]
+  },
+  {
+   "id": 27,
+   "college": "Northeastern Illinois",
+   "name": "MA Clinical Mental Health Counseling (Rehabilitation Counseling MA also offered)",
+   "degree": "MA",
+   "track": "Clinical mental health counseling",
+   "length": "60 credits; 600-hour internship; fall start",
+   "deadline_text": "Feb 1, 2027 – complete online application",
+   "deadline": "2027-02-01",
+   "ielts": "Check NEIU graduate admission",
+   "toefl": "Check",
+   "other_tests": "",
+   "gre": "Check",
+   "visa": "Ask whether NEIU issues an I-20 for this course",
+   "licensure": "CACREP-accredited (to March 2033); meets Illinois LPC/LCPC educational requirements",
+   "notes": "Public university on Chicago's North Side. The Rehabilitation Counseling MA matches her Kripa internship.",
+   "url": "https://www.neiu.edu/academics/programs/clinical-mental-health-counseling-ma | https://catalog.neiu.edu/education/counselor-education/master-arts-clinical-mental-health-counseling/",
+   "tuition_total": 64907,
+   "years": 2,
+   "tuition_basis": "60 credits × $1,081.78 (2026-27 international counseling rate)",
+   "app_fee": "Check",
+   "scholarship": "Ask counsedu@neiu.edu",
+   "spring2028": "Check",
+   "chance": "Likely",
+   "fit": "Public and lower cost; rehabilitation counseling option matches her internship.",
+   "stem": "No",
+   "stem_note": "Counseling – not STEM.",
+   "criteria": "Complete online application by Feb 1; credential evaluation of Indian degrees; English test; 60 credits incl. a 600-hour internship.",
+   "email": "counsedu@neiu.edu",
+   "other_contacts": "5500 N. St. Louis Ave, Chicago · (773) 442-4050",
+   "brochures": [
+    {
+     "label": "Course page",
+     "url": "https://www.neiu.edu/academics/programs/clinical-mental-health-counseling-ma"
+    },
+    {
+     "label": "Course catalog (PDF)",
+     "url": "https://catalog.neiu.edu/education/counselor-education/master-arts-clinical-mental-health-counseling/master-arts-clinical-mental-health-counseling.pdf"
+    },
+    {
+     "label": "Counselor Education handbook 2026–27 (PDF)",
+     "url": "https://www.neiu.edu/sites/default/files/documents/2026/07/30/2026-27%20Student%20Handbook.pdf"
+    }
+   ]
   }
  ],
  "documents": [

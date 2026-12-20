@@ -190,3 +190,8 @@ td:first-child { min-width: 190px; }
 .why { background: var(--accent-2); border-radius: 10px; padding: 10px 12px; margin: 12px 0; font-size: 14px; }
 @media (max-width: 700px) { .hero { padding: 20px 16px; } .hero h2 { font-size: 23px; } }
 .pay-path { margin-bottom: 16px; }
+
+.brochures{margin:.6rem 0;font-size:.9rem;line-height:2}
+.brochures>b{display:block;line-height:1.4;margin-bottom:.2rem}
+.brochures .chip{display:inline-block;padding:.15rem .6rem;margin:.1rem .2rem .1rem 0;border:1px solid #c9d6ea;border-radius:999px;background:#f3f7fd;text-decoration:none;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.brochures .chip:hover{background:#e3ecfa}

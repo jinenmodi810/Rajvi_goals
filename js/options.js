@@ -52,7 +52,7 @@ window.OPTIONS = {
       { college: "University of Chicago", place: "Hyde Park, Chicago", name: "MA Social Sciences (MAPSS), Psychology", price: "$67,200", priceNote: "for the full 1-year course, before aid. Merit aid runs from partial to full tuition.", stem: "YES", length: "1 year", deadline: "Jan 7, 2027 (Round 1), Jun 1 (Round 2)", due: "2027-01-07",
         fit: "Her MA dissertation is the key strength here. One year also means only one year of living costs.", jobs: "Research coordinator, research analyst, PhD",
         need: "IELTS 7.0 in every section, research statement, psychology writing sample, 3 recommenders.", tip: "She can apply before her IELTS score is ready. Ask for aid in the application.", url: "https://mapss.uchicago.edu/apply/application-requirements" },
-      { college: "Illinois Tech", place: "Chicago", name: "MS Industrial-Organizational Psychology", price: "≈ $63,525", priceNote: "about 33 credits × $1,925; confirm credits", stem: "YES", length: "2 years, fall start", deadline: "Feb 15, 2027 (priority)", due: "2027-02-15",
+      { college: "Illinois Tech", place: "Chicago", name: "MS Industrial-Organizational Psychology", price: "≈ $69,300", priceNote: "36 credits × $1,925; confirm credits", stem: "YES", length: "2 years, fall start", deadline: "Feb 15, 2027 (priority)", due: "2027-02-15",
         fit: "Psychology used at work: hiring, training and wellbeing.", jobs: "HR specialist, talent analyst, training and development",
         need: "Statistics background; $100 application fee.", tip: "Ask for a merit scholarship when applying.", url: "https://catalog.iit.edu/graduate/colleges/science-letters/psychology/" },
       { college: "DePaul University", place: "Lincoln Park, Chicago", name: "MS Research Psychology", price: "$852 per credit", priceNote: "2026-27 rate per quarter hour. Ask for total credits.", stem: "YES", length: "About 2 years", deadline: "Apr 20, 2027", due: "2027-04-20",
@@ -139,4 +139,160 @@ window.ABOUT = {
   skills: ["Python", "SQL", "Statistics", "Machine learning in psychology", "Research methods", "Psychological testing", "Scale creation", "Counseling"],
   strengths: "She combines psychology, analytics and technology: she understands people and can work with data.",
   goals: ["Study business analytics or industrial-organizational psychology in Chicago", "Start in Fall 2027, with Spring 2028 as backup", "IELTS Academic 7.0 overall and in each band", "Build a portfolio of 2–3 analytics projects before applying"]
+};
+
+// Brochures and course details for the Best Options cards (keyed by college|name).
+window.OPTIONS.brochureFor = {
+  "1 · University of Illinois Chicago|MS Business Analytics": [
+    {
+      "label": "Course page",
+      "url": "https://business.uic.edu/graduate/degrees/master-science-business-analytics"
+    },
+    {
+      "label": "Course catalog (PDF)",
+      "url": "https://catalog.uic.edu/gcat/colleges-schools/business-administration/bus-anal/ms/ms.pdf"
+    },
+    {
+      "label": "UIC Business viewbook",
+      "url": "https://issuu.com/uicbusiness/docs/fa24liautaudviewbook-mb-11-12-24"
+    }
+  ],
+  "2 · Roosevelt University|MA Industrial/Organizational Psychology": [
+    {
+      "label": "Course page",
+      "url": "https://www.roosevelt.edu/masters-industrialorganizational-psychology-ma"
+    },
+    {
+      "label": "Course catalog (PDF)",
+      "url": "https://catalog.roosevelt.edu/graduate/humanities-education-social-sciences/industrial-organizational-psychology-ma/industrial-organizational-psychology-ma.pdf"
+    }
+  ],
+  "3 · DePaul University|MS Human-Computer Interaction": [
+    {
+      "label": "Course page",
+      "url": "https://www.depaul.edu/academics/programs/ms-in-human-computer-interaction"
+    },
+    {
+      "label": "Course catalog (PDF)",
+      "url": "https://catalog.depaul.edu/programs/human-computer-interaction-ms/human-computer-interaction-ms.pdf"
+    }
+  ],
+  "4 · Illinois Tech|MS People Analytics": [
+    {
+      "label": "Course page",
+      "url": "https://www.iit.edu/academics/programs/people-analytics-ms"
+    },
+    {
+      "label": "Course catalog (PDF)",
+      "url": "https://catalog.iit.edu/graduate/colleges/science-letters/psychology/ms-people-analytics/ms-people-analytics.pdf"
+    }
+  ],
+  "Chicago State University|MA Counseling (Clinical Mental Health)": [
+    {
+      "label": "Application page",
+      "url": "https://csu.edu/graduateschool/graduateadmissions/applications/MA_counseling.htm"
+    },
+    {
+      "label": "Clinical Mental Health track brochure (PDF)",
+      "url": "https://www.csu.edu/graduateschool/admissions/documents/ClinicalBrochure.pdf"
+    }
+  ],
+  "Northeastern Illinois University|MA Clinical Mental Health or Rehabilitation Counseling": [
+    {
+      "label": "Course page",
+      "url": "https://www.neiu.edu/academics/programs/clinical-mental-health-counseling-ma"
+    },
+    {
+      "label": "Course catalog (PDF)",
+      "url": "https://catalog.neiu.edu/education/counselor-education/master-arts-clinical-mental-health-counseling/master-arts-clinical-mental-health-counseling.pdf"
+    },
+    {
+      "label": "Counselor Education handbook 2026–27 (PDF)",
+      "url": "https://www.neiu.edu/sites/default/files/documents/2026/07/30/2026-27%20Student%20Handbook.pdf"
+    }
+  ],
+  "Loyola University Chicago|MEd Community Counseling": [
+    {
+      "label": "Course page",
+      "url": "https://www.luc.edu/education/"
+    },
+    {
+      "label": "Counseling student handbook 2025–26 (PDF)",
+      "url": "https://catalog.luc.edu/graduate-professional/education/counseling-psychology/school-counseling-med/AY2526_Masters_Handbook.pdf"
+    }
+  ],
+  "DePaul University|MA / MEd Clinical Mental Health Counseling": [
+    {
+      "label": "Course page",
+      "url": "https://www.depaul.edu/academics/programs/counseling-mamed"
+    },
+    {
+      "label": "Clinical Mental Health catalog (PDF)",
+      "url": "https://catalog.depaul.edu/programs/counseling-ma/clinical-mental-health-specialty-area-counseling-ma-med/clinical-mental-health-specialty-area-counseling-ma-med.pdf"
+    }
+  ],
+  "Roosevelt University|MA Clinical Psychology (Counseling Practice)": [
+    {
+      "label": "Course page",
+      "url": "https://www.roosevelt.edu/"
+    },
+    {
+      "label": "Course catalog (PDF)",
+      "url": "https://catalog.roosevelt.edu/graduate/humanities-education-social-sciences/clinical-psychology-counseling-practice-ma/clinical-psychology-counseling-practice-ma.pdf"
+    }
+  ],
+  "University of Chicago|MA Social Sciences (MAPSS), Psychology": [
+    {
+      "label": "Course page",
+      "url": "https://mapss.uchicago.edu/apply/application-requirements"
+    },
+    {
+      "label": "MAPSS website",
+      "url": "https://mapss.uchicago.edu"
+    },
+    {
+      "label": "MAPSS curriculum",
+      "url": "https://mapss.uchicago.edu/node/23028"
+    },
+    {
+      "label": "UChicago graduate brochure (PDF)",
+      "url": "https://grad.uchicago.edu/wp-content/uploads/2020/06/UChicagoGRAD-Graduate-Admissions-Brochure-Maximize-Your-Experience.pdf"
+    }
+  ],
+  "Illinois Tech|MS Industrial-Organizational Psychology": [
+    {
+      "label": "Course page",
+      "url": "https://www.iit.edu/academics/programs/industrial-organizational-psychology-ms"
+    },
+    {
+      "label": "Course catalog (PDF)",
+      "url": "https://catalog.iit.edu/graduate/colleges/science-letters/psychology/ms-industrial-organizational-psychology/ms-industrial-organizational-psychology.pdf"
+    }
+  ],
+  "DePaul University|MS Research Psychology": [
+    {
+      "label": "Course page",
+      "url": "https://www.depaul.edu/"
+    },
+    {
+      "label": "Degree requirements",
+      "url": "https://csh.depaul.edu/academics/psychology/graduate/psychology-ms/Pages/degree-requirements.aspx"
+    }
+  ],
+  "The Chicago School|MA Industrial & Organizational Psychology": [
+    {
+      "label": "Program overview",
+      "url": "https://www.thechicagoschool.edu/learn/ma-industrial-organizational-psychology/"
+    }
+  ],
+  "Elmhurst University|MS Industrial/Organizational Psychology": [
+    {
+      "label": "Course page",
+      "url": "https://www.elmhurst.edu/academics/departments/psychology/programs/industrial-organizational-psychology/"
+    },
+    {
+      "label": "Program sheet 2026 (PDF)",
+      "url": "https://www.elmhurst.edu/wp-content/uploads/2026/03/ADM_2026_GR_MIOP_ProgramSheet-V2.pdf"
+    }
+  ]
 };
