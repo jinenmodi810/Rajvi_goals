@@ -120,3 +120,56 @@ td:first-child { min-width: 190px; }
 .dropzone:hover, .dropzone.over { border-color: var(--accent); background: #d9ebe4; }
 .dropzone b { font-size: 16px; color: var(--accent); }
 .row-inline select { width: auto; min-width: 280px; margin-left: 8px; }
+
+/* ---------- phones ---------- */
+@media (max-width: 700px) {
+  html { -webkit-text-size-adjust: 100%; }
+  .top { padding: calc(10px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 10px calc(16px + env(safe-area-inset-left)); flex-wrap: wrap; gap: 6px 12px; }
+  .logo { width: 36px; height: 36px; flex: none; }
+  h1 { font-size: 18px; }
+  .who { min-width: 0; max-width: 100%; }
+  #who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .banner { padding: 10px 16px; }
+  .tabs { padding: 0 8px; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  main { padding: 14px 12px calc(40px + env(safe-area-inset-bottom)); }
+  .card { padding: 16px 14px; margin-bottom: 14px; }
+  .card.narrow { margin: 24px auto; }
+  .grid2 { gap: 0; grid-template-columns: minmax(0, 1fr); }
+  .grid2 > .card { margin-bottom: 14px; }
+  .cards { grid-template-columns: minmax(0, 1fr); }
+  .stats { gap: 10px; }
+  .stat:first-child { grid-column: 1 / -1; }
+
+  /* 16px text stops iOS zooming in when a field is tapped */
+  input, select, textarea, td input, td select, td textarea { font-size: 16px; min-width: 0; min-height: 44px; }
+  input[type=date] { -webkit-appearance: none; appearance: none; }
+  input[type=checkbox] { width: 24px; height: 24px; min-height: 0; flex: none; }
+  button, .btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+  button.small { min-width: 44px; }
+  .check { padding: 6px 0; }
+  summary { padding: 10px 0; margin-bottom: 0; }
+  .kv { grid-template-columns: 96px minmax(0, 1fr); }
+  .filters input, .filters select { flex: 1 1 100%; }
+  .filters select { flex-basis: calc(50% - 5px); width: auto; }
+  .row > *, .row4 > * { min-width: 0; }
+  .inline > * { flex: 1 1 100%; }
+  .row-inline select { width: 100%; min-width: 0; margin: 4px 0 0; }
+  #app .list li { flex-wrap: wrap; gap: 4px 12px; }
+  #app .list li > .right { margin-left: auto; }
+
+  /* each table row becomes a card; labels come from data-label (set in app.js) */
+  .table-wrap { overflow: visible; }
+  table, tbody, tfoot, tr, td { display: block; }
+  thead { display: none; }
+  tbody tr { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+  td, td.c { border: 0; padding: 6px 0; text-align: left; overflow-wrap: anywhere; }
+  td[data-label] { position: relative; padding-left: 112px; min-height: 36px; }
+  td[data-label]::before { content: attr(data-label); position: absolute; left: 0; top: 8px; width: 104px; font-size: 13px; color: var(--muted); }
+  td:first-child { min-width: 0; font-weight: 600; }
+  td input.num, td input.num.w { width: 100%; }
+  tbody td:last-child { text-align: right; }
+  tfoot tr { display: flex; justify-content: space-between; }
+  tfoot td:empty { display: none; }
+  .toast { bottom: calc(20px + env(safe-area-inset-bottom)); width: max-content; max-width: calc(100vw - 32px); }
+}

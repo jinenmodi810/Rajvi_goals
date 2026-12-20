@@ -213,7 +213,7 @@
       </section>
       <section class="card">
         <h2>Inquiry email template</h2>
-        <p class="muted small">Pick a program on the left, then copy or open in your mail app. Fill in the [brackets] first.</p>
+        <p class="muted small">Pick a program in the Log an email form, then copy or open in your mail app. Fill in the [brackets] first.</p>
         <textarea id="tmpl" rows="16" class="mono">${esc(template(null))}</textarea>
         <div class="actions"><button id="copy-tmpl">Copy</button><a id="mail-tmpl" class="btn ghost" href="#">Open in mail app</a></div>
       </section></div>
@@ -403,9 +403,26 @@ Rajvi [Surname]
     const t = current();
     document.querySelectorAll("#tabs a").forEach((a) => a.classList.toggle("active", a.dataset.tab === t));
     $("#app").innerHTML = views[t]();
+    labelCells();
     if (t === "emails") { syncTemplate(); }
   }
-  window.addEventListener("hashchange", render);
+  // On phones table rows are shown as cards, so each cell needs its column name.
+  function labelCells() {
+    document.querySelectorAll("#app table").forEach((tb) => {
+      const heads = [...tb.querySelectorAll("thead th")].map((h) => h.textContent);
+      tb.querySelectorAll("tbody tr").forEach((tr) => [...tr.cells].forEach((td, i) => { if (i && heads[i]) td.dataset.label = heads[i]; }));
+    });
+  }
+  // Update only the results while typing, so the phone keyboard stays open.
+  function renderResults() {
+    const tmp = document.createElement("div"); tmp.innerHTML = views.programs();
+    [".cards", ".filters .muted"].forEach((s) => $("#app " + s).replaceWith(tmp.querySelector(s)));
+  }
+  window.addEventListener("hashchange", () => {
+    render(); window.scrollTo(0, 0);
+    const tab = $("#tabs a.active"), bar = $("#tabs");
+    bar.scrollLeft = tab.offsetLeft - (bar.clientWidth - tab.offsetWidth) / 2;
+  });
 
   document.addEventListener("change", async (e) => {
     const el = e.target;
@@ -423,10 +440,11 @@ Rajvi [Surname]
     const patch = { [f]: v };
     if (t === "applications") patch.updated_at = new Date().toISOString();
     await save(t, Number(id), patch);
-    if (!(type === "text" && el.tagName !== "SELECT")) render();
+    // No redraw for text or dates: it would close the iPhone keyboard / date picker.
+    if (!(type === "date" || (type === "text" && el.tagName !== "SELECT"))) render();
   });
   document.addEventListener("input", (e) => {
-    if (e.target.id === "f-q") { ui.q = e.target.value; const pos = e.target.selectionStart; render(); const q = $("#f-q"); q.focus(); q.setSelectionRange(pos, pos); }
+    if (e.target.id === "f-q") { ui.q = e.target.value; renderResults(); }
     if (e.target.id === "tmpl") updateMailto();
   });
   document.addEventListener("click", async (e) => {
