@@ -1,0 +1,414 @@
+// Rajvi – Psychology Master's Tracker (vanilla JS, no build step)
+(() => {
+  const S = window.Store;
+  const LIVING = (window.APP_CONFIG && window.APP_CONFIG.LIVING_COST_PER_YEAR) || 26000;
+  const TABLES = ["programs", "applications", "emails", "documents", "ielts_scores", "tasks"];
+  const state = {};
+  TABLES.forEach((t) => (state[t] = []));
+  const ui = { q: "", college: "", stem: "", chance: "", track: "" };
+
+  const STATUSES = ["Not started", "Researching", "Inquiry sent", "In progress", "Submitted", "Interview", "Admitted", "Waitlisted", "Rejected", "Accepted offer"];
+  const DECISIONS = ["", "Pending", "Admitted", "Admitted + scholarship", "Waitlisted", "Rejected"];
+  const DOC_STATUS = ["Not started", "In progress", "Ready", "Sent"];
+
+  // ---------- helpers ----------
+  const $ = (s, el = document) => el.querySelector(s);
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const money = (n) => (n || n === 0) && !isNaN(n) ? "$" + Math.round(Number(n)).toLocaleString("en-US") : "—";
+  const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+  const parseD = (s) => { if (!s) return null; const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+  const daysLeft = (s) => { const d = parseD(s); return d ? Math.round((d - today()) / 864e5) : null; };
+  const fmtD = (s) => { const d = parseD(s); return d ? d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—"; };
+  const addDays = (s, n) => { const d = parseD(s) || today(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+  const iso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  const prog = (id) => state.programs.find((p) => p.id === Number(id));
+  const appFor = (pid) => state.applications.find((a) => a.program_id === pid);
+  const opts = (list, cur) => list.map((v) => `<option ${v === cur ? "selected" : ""}>${esc(v)}</option>`).join("");
+  const dayBadge = (s) => {
+    const n = daysLeft(s);
+    if (n === null) return `<span class="pill grey">Rolling / check</span>`;
+    if (n < 0) return `<span class="pill grey">Passed ${-n}d ago</span>`;
+    return `<span class="pill ${n <= 30 ? "red" : n <= 60 ? "amber" : "green"}">${n} days left</span>`;
+  };
+  const stemPill = (s) => `<span class="pill ${String(s).startsWith("YES") ? "green" : ["Likely", "Possibly", "Ask", "No (confirm)"].includes(s) ? "amber" : "grey"}">STEM: ${esc(s)}</span>`;
+  const chancePill = (c) => `<span class="pill ${c === "Likely" ? "green" : c === "Target" ? "blue" : "amber"}">${esc(c)}</span>`;
+  function toast(msg, bad) {
+    const t = $("#toast"); t.textContent = msg; t.className = "toast" + (bad ? " bad" : "");
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.add("hidden"), 2600);
+  }
+  async function act(fn, ok) {
+    try { const r = await fn(); if (ok) toast(ok); return r; }
+    catch (e) { console.error(e); toast("Error: " + (e.message || e), true); }
+  }
+
+  // ---------- data ----------
+  async function loadAll() {
+    const res = await Promise.all(TABLES.map((t) => S.list(t)));
+    TABLES.forEach((t, i) => (state[t] = res[i] || []));
+  }
+  async function save(t, id, patch) {
+    const r = await act(() => S.update(t, id, patch), "Saved");
+    if (r) Object.assign(state[t].find((x) => x.id === id), r);
+  }
+  async function add(t, row, msg) {
+    const r = await act(() => S.insert(t, row), msg || "Added");
+    if (r) state[t].push(r);
+    return r;
+  }
+  async function del(t, id) {
+    if (!confirm("Delete this item?")) return;
+    await act(() => S.remove(t, id), "Deleted");
+    state[t] = state[t].filter((x) => x.id !== id);
+  }
+
+  // ---------- views ----------
+  const views = {
+    dashboard() {
+      const apps = state.applications;
+      const sub = apps.filter((a) => ["Submitted", "Interview", "Admitted", "Waitlisted", "Rejected", "Accepted offer"].includes(a.status)).length;
+      const adm = apps.filter((a) => ["Admitted", "Accepted offer"].includes(a.status) || String(a.decision || "").startsWith("Admitted")).length;
+      const docsReady = state.documents.filter((d) => ["Ready", "Sent"].includes(d.status)).length;
+      const ielts = [...state.ielts_scores].sort((a, b) => (a.test_date || "").localeCompare(b.test_date || "")).pop();
+      const tracked = new Set(apps.map((a) => a.program_id));
+      const upcoming = state.programs.filter((p) => p.deadline && daysLeft(p.deadline) >= 0)
+        .sort((a, b) => (tracked.has(b.id) - tracked.has(a.id)) || a.deadline.localeCompare(b.deadline)).slice(0, 7);
+      const tasks = state.tasks.filter((t) => !t.done).sort((a, b) => (a.due || "9").localeCompare(b.due || "9")).slice(0, 6);
+      const follow = state.emails.filter((e) => !e.reply_received && e.follow_up_on && daysLeft(e.follow_up_on) <= 0);
+      return `
+      <section class="stats">
+        <div class="stat"><b>${apps.length}</b><span>programs tracked</span></div>
+        <div class="stat"><b>${sub}</b><span>submitted</span></div>
+        <div class="stat"><b>${adm}</b><span>admits</span></div>
+        <div class="stat"><b>${docsReady}/${state.documents.length}</b><span>documents ready</span></div>
+        <div class="stat"><b>${ielts && ielts.overall ? ielts.overall : "—"}</b><span>latest IELTS (target 7.0)</span></div>
+      </section>
+      ${follow.length ? `<div class="banner warn">${follow.length} email${follow.length > 1 ? "s" : ""} waiting for a reply – time to follow up (see Emails).</div>` : ""}
+      <div class="grid2">
+        <section class="card">
+          <h2>Next deadlines</h2>
+          <p class="muted small">Tracked programs first. Deadlines are from the latest cycle – confirm on each college's page.</p>
+          <ul class="list">${upcoming.map((p) => `
+            <li><div><b>${esc(p.college)}</b> – ${esc(p.name)}<div class="muted small">${esc(p.deadline_text)}</div></div>
+            <div class="right">${fmtD(p.deadline)}<br>${dayBadge(p.deadline)}${tracked.has(p.id) ? ' <span class="pill blue">tracking</span>' : ""}</div></li>`).join("") || "<li>No upcoming dated deadlines.</li>"}
+          </ul>
+        </section>
+        <section class="card">
+          <h2>To-do</h2>
+          <ul class="list">${tasks.map((t) => `
+            <li><label class="check"><input type="checkbox" data-t="tasks" data-id="${t.id}" data-f="done" data-type="bool"> ${esc(t.title)}</label>
+            <div class="right small">${fmtD(t.due)}<br><span class="muted">${esc(t.track)}</span></div></li>`).join("") || "<li>All done 🎉</li>"}
+          </ul>
+          <a href="#timeline" class="small">Full timeline →</a>
+        </section>
+      </div>`;
+    },
+
+    programs() {
+      const colleges = [...new Set(state.programs.map((p) => p.college))];
+      const tracks = [...new Set(state.programs.map((p) => p.track))];
+      const q = ui.q.toLowerCase();
+      const list = state.programs.filter((p) =>
+        (!q || JSON.stringify(p).toLowerCase().includes(q)) &&
+        (!ui.college || p.college === ui.college) &&
+        (!ui.track || p.track === ui.track) &&
+        (!ui.chance || String(p.chance).includes(ui.chance)) &&
+        (!ui.stem || (ui.stem === "YES" ? String(p.stem).startsWith("YES") : ui.stem === "MAYBE" ? ["Likely", "Possibly", "Ask", "No (confirm)"].includes(p.stem) : p.stem === "No")));
+      return `
+      <section class="filters card">
+        <input id="f-q" placeholder="Search programs, colleges, notes…" value="${esc(ui.q)}">
+        <select id="f-college"><option value="">All colleges</option>${colleges.map((c) => `<option ${c === ui.college ? "selected" : ""}>${esc(c)}</option>`).join("")}</select>
+        <select id="f-track"><option value="">All tracks</option>${tracks.map((c) => `<option ${c === ui.track ? "selected" : ""}>${esc(c)}</option>`).join("")}</select>
+        <select id="f-stem"><option value="">STEM: any</option><option value="YES" ${ui.stem === "YES" ? "selected" : ""}>STEM: yes</option><option value="MAYBE" ${ui.stem === "MAYBE" ? "selected" : ""}>STEM: maybe / ask</option><option value="NO" ${ui.stem === "NO" ? "selected" : ""}>STEM: no</option></select>
+        <select id="f-chance"><option value="">Any chance</option>${["Likely", "Target", "Reach"].map((c) => `<option ${c === ui.chance ? "selected" : ""}>${c}</option>`).join("")}</select>
+        <span class="muted small">${list.length} of ${state.programs.length}</span>
+      </section>
+      <section class="cards">${list.map((p) => {
+        const a = appFor(p.id);
+        return `<article class="card prog">
+          <div class="prog-head"><span class="college">${esc(p.college)}</span>${chancePill(p.chance)}</div>
+          <h3>${esc(p.name)}</h3>
+          <div class="pills">${stemPill(p.stem)}<span class="pill grey">${esc(p.track)}</span>${String(p.spring2028).toUpperCase().startsWith("YES") ? '<span class="pill blue">Spring start</span>' : ""}</div>
+          <dl class="kv">
+            <dt>Deadline</dt><dd>${esc(p.deadline_text)} ${dayBadge(p.deadline)}</dd>
+            <dt>IELTS</dt><dd>${esc(p.ielts)}</dd>
+            <dt>Tuition (est.)</dt><dd>${p.tuition_total ? money(p.tuition_total) : esc(p.tuition_basis)}</dd>
+            <dt>Email</dt><dd>${String(p.email).includes("@") ? `<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>` : esc(p.email)}</dd>
+          </dl>
+          <details><summary>All details</summary>
+            <dl class="kv">
+              <dt>Degree / length</dt><dd>${esc(p.degree)} · ${esc(p.length)}</dd>
+              <dt>TOEFL</dt><dd>${esc(p.toefl)}</dd>
+              <dt>Other tests</dt><dd>${esc(p.other_tests)}</dd>
+              <dt>GRE</dt><dd>${esc(p.gre)}</dd>
+              <dt>Visa</dt><dd>${esc(p.visa)}</dd>
+              <dt>STEM note</dt><dd>${esc(p.stem_note)}</dd>
+              <dt>Licensure</dt><dd>${esc(p.licensure)}</dd>
+              <dt>Criteria</dt><dd>${esc(p.criteria)}</dd>
+              <dt>Cost basis</dt><dd>${esc(p.tuition_basis)} · App fee: ${esc(p.app_fee)}</dd>
+              <dt>Scholarships</dt><dd>${esc(p.scholarship)}</dd>
+              <dt>Spring 2028</dt><dd>${esc(p.spring2028)}</dd>
+              <dt>Why this chance</dt><dd>${esc(p.fit)}</dd>
+              <dt>Other contacts</dt><dd>${esc(p.other_contacts)}</dd>
+              <dt>Notes</dt><dd>${esc(p.notes)}</dd>
+              <dt>Source</dt><dd>${String(p.url).split(" | ").map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\//, "").slice(0, 60))}</a>`).join("<br>")}</dd>
+            </dl>
+          </details>
+          <div class="actions">${a ? `<a class="btn ghost" href="#applications">Tracking · ${esc(a.status)}</a>` : `<button data-track="${p.id}">+ Track application</button>`}
+            <button class="ghost" data-compose="${p.id}">Inquiry email</button></div>
+        </article>`;
+      }).join("")}</section>`;
+    },
+
+    applications() {
+      const rows = state.applications.map((a) => ({ a, p: prog(a.program_id) })).filter((r) => r.p)
+        .sort((x, y) => (x.p.deadline || "9").localeCompare(y.p.deadline || "9"));
+      if (!rows.length) return `<section class="card"><h2>No applications tracked yet</h2><p>Open <a href="#programs">Programs</a> and press <b>+ Track application</b> on the ones Rajvi will apply to.</p></section>`;
+      const totalFees = rows.reduce((s, r) => s + (Number(r.a.fee_paid) || 0), 0);
+      return `<section class="card">
+        <h2>Applications</h2>
+        <p class="muted small">Changes save automatically. Net cost = estimated tuition + living ($${LIVING.toLocaleString()}/yr × years) − scholarship.</p>
+        <div class="table-wrap"><table>
+        <thead><tr><th>Program</th><th>Deadline</th><th>Status</th><th>Applied on</th><th>SOP</th><th>Letters</th><th>Transcripts</th><th>IELTS sent</th><th>Fee paid $</th><th>Decision</th><th>Scholarship $</th><th>Net cost</th><th>Notes</th><th></th></tr></thead>
+        <tbody>${rows.map(({ a, p }) => {
+          const net = p.tuition_total != null ? Number(p.tuition_total) + LIVING * Number(p.years || 0) - Number(a.scholarship_amount || 0) : null;
+          const f = (fld, type, extra = "") => `data-t="applications" data-id="${a.id}" data-f="${fld}" data-type="${type}" ${extra}`;
+          return `<tr>
+            <td><b>${esc(p.college)}</b><br><span class="small">${esc(p.name)}</span></td>
+            <td class="nowrap">${fmtD(p.deadline)}<br>${dayBadge(p.deadline)}</td>
+            <td><select ${f("status", "text")}>${opts(STATUSES, a.status)}</select></td>
+            <td><input type="date" value="${esc(a.applied_on || "")}" ${f("applied_on", "date")}></td>
+            <td class="c"><input type="checkbox" ${a.sop_done ? "checked" : ""} ${f("sop_done", "bool")}></td>
+            <td><input type="number" min="0" max="3" class="num" value="${esc(a.lors_received ?? 0)}" ${f("lors_received", "int")}></td>
+            <td class="c"><input type="checkbox" ${a.transcripts_sent ? "checked" : ""} ${f("transcripts_sent", "bool")}></td>
+            <td class="c"><input type="checkbox" ${a.ielts_sent ? "checked" : ""} ${f("ielts_sent", "bool")}></td>
+            <td><input type="number" min="0" class="num" value="${esc(a.fee_paid ?? "")}" ${f("fee_paid", "num")}></td>
+            <td><select ${f("decision", "text")}>${opts(DECISIONS, a.decision || "")}</select></td>
+            <td><input type="number" min="0" class="num w" value="${esc(a.scholarship_amount ?? "")}" ${f("scholarship_amount", "num")}></td>
+            <td class="nowrap">${net != null ? money(net) : '<span class="muted small">ask credits</span>'}</td>
+            <td><textarea rows="2" ${f("notes", "text")}>${esc(a.notes || "")}</textarea></td>
+            <td><button class="ghost small" data-del="applications" data-id="${a.id}">✕</button></td></tr>`;
+        }).join("")}</tbody>
+        <tfoot><tr><td colspan="8" class="right"><b>Total application fees paid</b></td><td><b>${money(totalFees)}</b></td><td colspan="5"></td></tr></tfoot>
+        </table></div></section>`;
+    },
+
+    emails() {
+      const progOpts = `<option value="">— General / no program —</option>` + state.programs.map((p) => `<option value="${p.id}">${esc(p.college)} – ${esc(p.name)}</option>`).join("");
+      const list = [...state.emails].sort((a, b) => (b.sent_on || "").localeCompare(a.sent_on || ""));
+      return `<div class="grid2">
+      <section class="card">
+        <h2>Log an email</h2>
+        <form id="email-form" class="form">
+          <label>Program<select name="program_id" id="em-prog">${progOpts}</select></label>
+          <label>To<input name="to_address" id="em-to" placeholder="admissions email"></label>
+          <label>Subject<input name="subject" id="em-subj" required></label>
+          <div class="row"><label>Sent on<input type="date" name="sent_on" value="${iso(new Date())}"></label>
+          <label>Follow up on<input type="date" name="follow_up_on" value="${addDays(iso(new Date()), 10)}"></label></div>
+          <label>Summary / questions asked<textarea name="summary" rows="3"></textarea></label>
+          <button type="submit">Save email</button>
+        </form>
+      </section>
+      <section class="card">
+        <h2>Inquiry email template</h2>
+        <p class="muted small">Pick a program on the left, then copy or open in your mail app. Fill in the [brackets] first.</p>
+        <textarea id="tmpl" rows="16" class="mono">${esc(template(null))}</textarea>
+        <div class="actions"><button id="copy-tmpl">Copy</button><a id="mail-tmpl" class="btn ghost" href="#">Open in mail app</a></div>
+      </section></div>
+      <section class="card">
+        <h2>Email log</h2>
+        ${list.length ? `<div class="table-wrap"><table><thead><tr><th>Sent</th><th>Program</th><th>To</th><th>Subject</th><th>Summary</th><th>Reply?</th><th>Reply date</th><th>Follow up</th><th></th></tr></thead><tbody>
+        ${list.map((e) => { const p = prog(e.program_id); const f = (fld, type) => `data-t="emails" data-id="${e.id}" data-f="${fld}" data-type="${type}"`;
+          const due = !e.reply_received && e.follow_up_on && daysLeft(e.follow_up_on) <= 0;
+          return `<tr class="${due ? "due" : ""}"><td class="nowrap">${fmtD(e.sent_on)}</td><td>${p ? esc(p.college) + "<br><span class='small'>" + esc(p.name) + "</span>" : "—"}</td>
+          <td>${esc(e.to_address)}</td><td>${esc(e.subject)}</td><td><textarea rows="2" ${f("summary", "text")}>${esc(e.summary || "")}</textarea></td>
+          <td class="c"><input type="checkbox" ${e.reply_received ? "checked" : ""} ${f("reply_received", "bool")}></td>
+          <td><input type="date" value="${esc(e.reply_on || "")}" ${f("reply_on", "date")}></td>
+          <td class="nowrap">${fmtD(e.follow_up_on)}${due ? '<br><span class="pill red">follow up</span>' : ""}</td>
+          <td><button class="ghost small" data-del="emails" data-id="${e.id}">✕</button></td></tr>`; }).join("")}
+        </tbody></table></div>` : `<p class="muted">No emails logged yet.</p>`}
+      </section>`;
+    },
+
+    documents() {
+      return `<div class="banner warn">Keep the actual files (passport, bank statements, mark sheets) in a private place such as Google Drive, and paste only the link here. Never upload them to GitHub.</div>
+      <section class="card"><h2>Documents checklist</h2>
+      <div class="table-wrap"><table><thead><tr><th>Document</th><th>Status</th><th>Due</th><th>Where it's kept (link)</th><th>Notes</th><th></th></tr></thead><tbody>
+      ${state.documents.map((d) => { const f = (fld, type) => `data-t="documents" data-id="${d.id}" data-f="${fld}" data-type="${type}"`;
+        return `<tr><td>${esc(d.name)}</td><td><select ${f("status", "text")}>${opts(DOC_STATUS, d.status)}</select></td>
+        <td><input type="date" value="${esc(d.due || "")}" ${f("due", "date")}></td>
+        <td><input type="url" placeholder="https://drive.google.com/…" value="${esc(d.location_link || "")}" ${f("location_link", "text")}>${d.location_link ? ` <a href="${esc(d.location_link)}" target="_blank" rel="noopener">open</a>` : ""}</td>
+        <td><input value="${esc(d.notes || "")}" ${f("notes", "text")}></td>
+        <td><button class="ghost small" data-del="documents" data-id="${d.id}">✕</button></td></tr>`; }).join("")}
+      </tbody></table></div>
+      <form id="doc-form" class="inline"><input name="name" placeholder="Add another document…" required><button>Add</button></form>
+      </section>`;
+    },
+
+    ielts() {
+      const sc = [...state.ielts_scores].sort((a, b) => (a.test_date || "").localeCompare(b.test_date || ""));
+      const bar = (v) => `<div class="bar"><span style="width:${Math.min(100, (Number(v) || 0) / 9 * 100)}%"></span><i style="left:${7 / 9 * 100}%"></i></div>`;
+      const plan = [["Week 1", "Diagnostic: one full Cambridge IELTS Academic test, timed. Start an error log."], ["Week 2", "Listening: a section daily + all Section 4 lectures; spelling practice."], ["Week 3", "Reading: 2 passages/day, 20 min each; True/False/Not Given, matching headings."], ["Week 4", "Writing Task 1: one chart report/day (150+ words, 20 min)."], ["Week 5", "Writing Task 2: one essay/day (250+ words, 40 min); rewrite after feedback."], ["Week 6", "Speaking: daily Part 2 cue cards recorded; Part 3 practice with a partner."], ["Week 7", "2–3 full timed mocks; fix the weakest band."], ["Week 8", "Light practice, sleep, check test-centre rules; bring passport."]];
+      return `<div class="grid2">
+      <section class="card"><h2>Add a score</h2>
+        <form id="ielts-form" class="form">
+          <div class="row"><label>Date<input type="date" name="test_date" value="${iso(new Date())}" required></label>
+          <label>Type<select name="kind"><option>Mock</option><option>Official</option></select></label></div>
+          <div class="row4">${["listening", "reading", "writing", "speaking"].map((k) => `<label>${k[0].toUpperCase() + k.slice(1)}<input type="number" step="0.5" min="0" max="9" name="${k}" required></label>`).join("")}</div>
+          <label>Notes<input name="notes"></label>
+          <button>Save score</button>
+        </form>
+        <p class="muted small">Overall is calculated as the average of the four bands, rounded to the nearest 0.5 (IELTS rule). Target: 7.0 overall and 7.0 in each band.</p>
+      </section>
+      <section class="card"><h2>8-week plan</h2><ol class="plan">${plan.map(([w, t]) => `<li><b>${w}</b> ${t}</li>`).join("")}</ol></section></div>
+      <section class="card"><h2>Scores</h2>
+      ${sc.length ? `<div class="table-wrap"><table><thead><tr><th>Date</th><th>Type</th><th>L</th><th>R</th><th>W</th><th>S</th><th>Overall</th><th class="wide">Progress to 9 (line = 7.0)</th><th>Notes</th><th></th></tr></thead><tbody>
+      ${sc.map((s) => `<tr><td class="nowrap">${fmtD(s.test_date)}</td><td>${esc(s.kind)}</td>${["listening", "reading", "writing", "speaking"].map((k) => `<td class="${Number(s[k]) < 7 ? "low" : ""}">${esc(s[k])}</td>`).join("")}
+        <td><b>${esc(s.overall)}</b></td><td>${bar(s.overall)}</td><td>${esc(s.notes || "")}</td><td><button class="ghost small" data-del="ielts_scores" data-id="${s.id}">✕</button></td></tr>`).join("")}
+      </tbody></table></div>` : `<p class="muted">No scores yet. Add her first mock test result above.</p>`}
+      </section>`;
+    },
+
+    timeline() {
+      const groups = {};
+      [...state.tasks].sort((a, b) => (a.due || "9").localeCompare(b.due || "9")).forEach((t) => (groups[t.track || "Other"] = groups[t.track || "Other"] || []).push(t));
+      return `<section class="card"><h2>Timeline</h2>
+      <form id="task-form" class="inline"><input type="date" name="due" required><input name="track" placeholder="Track (e.g. Fall 2027)" value="Fall 2027"><input name="title" placeholder="Task" required><button>Add task</button></form>
+      ${Object.entries(groups).map(([g, ts]) => `<h3>${esc(g)}</h3><ul class="list">${ts.map((t) => `
+        <li class="${t.done ? "done" : ""}"><label class="check"><input type="checkbox" ${t.done ? "checked" : ""} data-t="tasks" data-id="${t.id}" data-f="done" data-type="bool"> ${esc(t.title)}</label>
+        <div class="right small nowrap">${fmtD(t.due)} ${!t.done && daysLeft(t.due) !== null && daysLeft(t.due) < 0 ? '<span class="pill red">overdue</span>' : ""} <button class="ghost small" data-del="tasks" data-id="${t.id}">✕</button></div></li>`).join("")}</ul>`).join("")}
+      </section>`;
+    }
+  };
+
+  function template(p) {
+    const name = p ? p.name : "[Program name]";
+    return `Subject: Prospective international applicant – ${name}, Fall 2027
+
+Dear Admissions Team,
+
+My name is Rajvi [Surname]. I am completing my Master's in Psychology at the University of Mumbai (2024–2026) and plan to apply to the ${name}${p ? " at " + p.college : ""} for Fall 2027.
+
+My clinical experience includes rehabilitation counseling at The Kripa Foundation, school counseling at St. Catherine of Siena School and Orphanage, an internship at Men Against Violence & Abuse (MAVA), and a psychotherapy observership at KD Hospital.
+
+Could you please help me with the following:
+1. Is this program eligible for an F-1 student visa (I-20), and is it STEM-designated (what CIP code)?
+2. My final MA results are pending. Can I apply with my semester mark sheets and submit the final transcript later?
+3. Do you accept an Indian 3-year bachelor's + 2-year master's, and which credential evaluation (WES/ECE) do you prefer?
+4. Is the English test waived for degrees taught in English? If not, what is the minimum IELTS Academic score?
+5. What merit scholarships or graduate assistantships are available to international students?
+6. Is a Spring 2028 start possible if I cannot join in Fall 2027?
+
+Thank you for your time.
+
+Kind regards,
+Rajvi [Surname]
+[Phone with country code] | [Email]`;
+  }
+  function syncTemplate() {
+    const p = prog($("#em-prog")?.value);
+    const txt = template(p);
+    $("#tmpl").value = txt;
+    if (p && String(p.email).includes("@")) $("#em-to").value = p.email;
+    $("#em-subj").value = txt.split("\n")[0].replace("Subject: ", "");
+    updateMailto();
+  }
+  function updateMailto() {
+    const txt = $("#tmpl").value; const [first, ...rest] = txt.split("\n");
+    const subj = first.replace(/^Subject:\s*/, "");
+    $("#mail-tmpl").href = `mailto:${encodeURIComponent($("#em-to").value || "")}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(rest.join("\n").trim())}`;
+  }
+
+  // ---------- render & events ----------
+  function current() { const t = (location.hash || "#dashboard").slice(1); return views[t] ? t : "dashboard"; }
+  function render() {
+    const t = current();
+    document.querySelectorAll("#tabs a").forEach((a) => a.classList.toggle("active", a.dataset.tab === t));
+    $("#app").innerHTML = views[t]();
+    if (t === "emails") { syncTemplate(); }
+  }
+  window.addEventListener("hashchange", render);
+
+  document.addEventListener("change", async (e) => {
+    const el = e.target;
+    if (el.id && el.id.startsWith("f-")) { ui[el.id.slice(2)] = el.value; if (el.id !== "f-q") render(); return; }
+    if (el.id === "em-prog") { syncTemplate(); return; }
+    if (el.id === "em-to") { updateMailto(); return; }
+    const { t, id, f, type } = el.dataset;
+    if (!t || !f) return;
+    let v = type === "bool" ? el.checked : el.value;
+    if (type === "int") v = v === "" ? 0 : parseInt(v, 10);
+    if (type === "num") v = v === "" ? null : Number(v);
+    if (type === "date" && v === "") v = null;
+    const patch = { [f]: v };
+    if (t === "applications") patch.updated_at = new Date().toISOString();
+    await save(t, Number(id), patch);
+    if (!(type === "text" && el.tagName !== "SELECT")) render();
+  });
+  document.addEventListener("input", (e) => {
+    if (e.target.id === "f-q") { ui.q = e.target.value; const pos = e.target.selectionStart; render(); const q = $("#f-q"); q.focus(); q.setSelectionRange(pos, pos); }
+    if (e.target.id === "tmpl") updateMailto();
+  });
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("button, a");
+    if (!b) return;
+    if (b.dataset.track) {
+      const pid = Number(b.dataset.track);
+      if (!appFor(pid)) await add("applications", { program_id: pid, status: "Researching", lors_received: 0, sop_done: false, transcripts_sent: false, ielts_sent: false }, "Now tracking");
+      render();
+    } else if (b.dataset.compose) {
+      location.hash = "#emails"; setTimeout(() => { $("#em-prog").value = b.dataset.compose; syncTemplate(); }, 0);
+    } else if (b.dataset.del) {
+      await del(b.dataset.del, Number(b.dataset.id)); render();
+    } else if (b.id === "copy-tmpl") {
+      try { await navigator.clipboard.writeText($("#tmpl").value); toast("Copied"); } catch { $("#tmpl").select(); toast("Press Ctrl/Cmd+C to copy"); }
+    } else if (b.id === "reset-demo") {
+      if (confirm("Reset all demo data in this browser?")) { S.resetDemo(); await loadAll(); render(); }
+    } else if (b.id === "signout") {
+      await S.signOut(); location.reload();
+    }
+  });
+  document.addEventListener("submit", async (e) => {
+    const form = e.target; if (!form.id) return;
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(form).entries());
+    if (form.id === "email-form") {
+      await add("emails", { program_id: d.program_id ? Number(d.program_id) : null, to_address: d.to_address, subject: d.subject, sent_on: d.sent_on || null, follow_up_on: d.follow_up_on || null, summary: d.summary, reply_received: false }, "Email logged");
+      const p = d.program_id && appFor(Number(d.program_id));
+      if (p && ["Not started", "Researching"].includes(p.status)) await save("applications", p.id, { status: "Inquiry sent" });
+    } else if (form.id === "doc-form") {
+      await add("documents", { name: d.name, status: "Not started" });
+    } else if (form.id === "ielts-form") {
+      const b = ["listening", "reading", "writing", "speaking"].map((k) => Number(d[k]));
+      const overall = Math.round((b.reduce((s, x) => s + x, 0) / 4) * 2) / 2;
+      await add("ielts_scores", { test_date: d.test_date, kind: d.kind, listening: b[0], reading: b[1], writing: b[2], speaking: b[3], overall, notes: d.notes }, `Saved – overall ${overall}`);
+    } else if (form.id === "task-form") {
+      await add("tasks", { due: d.due, track: d.track, title: d.title, done: false });
+    } else if (form.id === "login-form") {
+      const email = $("#login-email").value.trim();
+      await act(() => S.signIn(email));
+      $("#login-msg").textContent = "Check your inbox for the sign-in link (it can take a minute).";
+      return;
+    }
+    render();
+  });
+
+  // ---------- start ----------
+  async function start() {
+    if (!S.live) $("#demo-banner").classList.remove("hidden");
+    const session = await act(() => S.session());
+    if (!session) {
+      $("#login").classList.remove("hidden"); $("#app").innerHTML = ""; $("#tabs").classList.add("hidden");
+      S.onAuth((s) => { if (s) location.reload(); });
+      return;
+    }
+    $("#who").textContent = session.user.email;
+    if (S.live) $("#signout").classList.remove("hidden");
+    await act(() => loadAll());
+    if (S.live && !state.programs.length) {
+      $("#app").innerHTML = `<section class="card"><h2>No data visible</h2><p>You're signed in as <b>${esc(session.user.email)}</b>, but nothing came back. Either seed.sql hasn't been run yet, or this email isn't in the <code>allowed_users</code> table in Supabase.</p></section>`;
+      return;
+    }
+    render();
+  }
+  start();
+})();

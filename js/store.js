@@ -1,0 +1,71 @@
+// Data layer: Supabase when configured, otherwise browser-only demo mode.
+window.Store = (() => {
+  const cfg = window.APP_CONFIG || {};
+  const live = !!(cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY &&
+    !cfg.SUPABASE_URL.includes("YOUR-") && !cfg.SUPABASE_ANON_KEY.includes("YOUR-"));
+  const sb = live ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY) : null;
+
+  // ---- demo storage (localStorage with in-memory fallback) ----
+  const mem = {};
+  const key = (t) => "rajvi_demo_" + t;
+  const clone = (x) => JSON.parse(JSON.stringify(x));
+  function read(t) {
+    try {
+      const v = localStorage.getItem(key(t));
+      if (v) return JSON.parse(v);
+    } catch (e) { if (mem[t]) return clone(mem[t]); }
+    const s = clone((window.SEED && window.SEED[t]) || []);
+    write(t, s);
+    return s;
+  }
+  function write(t, rows) {
+    mem[t] = clone(rows);
+    try { localStorage.setItem(key(t), JSON.stringify(rows)); } catch (e) { /* memory only */ }
+  }
+  const check = ({ data, error }) => { if (error) throw error; return data; };
+
+  return {
+    live,
+    async session() {
+      if (!live) return { user: { email: "demo mode" } };
+      return check(await sb.auth.getSession()).session;
+    },
+    async signIn(email) {
+      return check(await sb.auth.signInWithOtp({
+        email, options: { emailRedirectTo: location.origin + location.pathname }
+      }));
+    },
+    async signOut() { if (live) await sb.auth.signOut(); },
+    onAuth(cb) { if (live) sb.auth.onAuthStateChange((_e, s) => cb(s)); },
+
+    async list(t) {
+      if (!live) return read(t);
+      return check(await sb.from(t).select("*").order("id"));
+    },
+    async insert(t, row) {
+      if (!live) {
+        const rows = read(t);
+        row = { ...row, id: rows.reduce((m, r) => Math.max(m, r.id), 0) + 1 };
+        rows.push(row); write(t, rows); return row;
+      }
+      return check(await sb.from(t).insert(row).select().single());
+    },
+    async update(t, id, patch) {
+      if (!live) {
+        const rows = read(t); const r = rows.find((x) => x.id === id);
+        Object.assign(r, patch); write(t, rows); return r;
+      }
+      return check(await sb.from(t).update(patch).eq("id", id).select().single());
+    },
+    async remove(t, id) {
+      if (!live) { write(t, read(t).filter((x) => x.id !== id)); return; }
+      check(await sb.from(t).delete().eq("id", id));
+    },
+    resetDemo() {
+      Object.keys(window.SEED || {}).forEach((t) => {
+        delete mem[t];
+        try { localStorage.removeItem(key(t)); } catch (e) {}
+      });
+    }
+  };
+})();
