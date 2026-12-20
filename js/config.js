@@ -4,5 +4,7 @@
 window.APP_CONFIG = {
   SUPABASE_URL: "https://YOUR-PROJECT-REF.supabase.co",
   SUPABASE_ANON_KEY: "YOUR-ANON-PUBLIC-KEY",
-  LIVING_COST_PER_YEAR: 26000 // USD estimate for living + insurance + books (change if needed)
+  LIVING_COST_PER_YEAR: 26000,
+  // Google Apps Script web-app URL (ends in /exec) that saves uploads to the "USA goals" Drive folder. Leave empty to hide uploads.
+  DRIVE_UPLOAD_URL: "" // USD estimate for living + insurance + books (change if needed)
 };

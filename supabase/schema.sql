@@ -65,6 +65,20 @@ create table if not exists ielts_scores (
   notes text
 );
 
+create table if not exists files (
+  id bigint generated always as identity primary key,
+  document_id bigint references documents(id) on delete set null,
+  name text not null,
+  mime_type text,
+  size_bytes bigint,
+  drive_file_id text,
+  drive_url text,
+  folder text,
+  uploaded_by text,
+  uploaded_at timestamptz default now(),
+  notes text
+);
+
 create table if not exists tasks (
   id bigint generated always as identity primary key,
   due date,
@@ -82,7 +96,7 @@ $$;
 do $$
 declare t text;
 begin
-  foreach t in array array['programs','applications','emails','documents','ielts_scores','tasks'] loop
+  foreach t in array array['programs','applications','emails','documents','ielts_scores','tasks','files'] loop
     execute format('alter table %I enable row level security', t);
     execute format('drop policy if exists "allowed users" on %I', t);
     execute format('create policy "allowed users" on %I for all to authenticated using (is_allowed()) with check (is_allowed())', t);

@@ -35,6 +35,11 @@ window.Store = (() => {
         email, options: { emailRedirectTo: location.origin + location.pathname }
       }));
     },
+    async accessToken() {
+      if (!live) return null;
+      const s = check(await sb.auth.getSession()).session;
+      return s ? s.access_token : null;
+    },
     async signOut() { if (live) await sb.auth.signOut(); },
     onAuth(cb) { if (live) sb.auth.onAuthStateChange((_e, s) => cb(s)); },
 

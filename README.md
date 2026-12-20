@@ -5,7 +5,7 @@ A private web app to plan and track Rajvi's applications to psychology master's 
 - **Programs**: 22 programs at 9 colleges with STEM status, IELTS/TOEFL minimums, deadlines, costs, scholarships, chances, admission criteria and admissions emails
 - **Applications**: status, deadline countdown, letters/SOP/transcripts checkboxes, fees, decision, scholarship and net cost
 - **Emails**: inquiry email template per program (copy or open in mail app), email log with follow-up reminders
-- **Documents**: checklist with status and a link to where each file is kept
+- **Documents**: checklist with status, plus drag-and-drop upload straight into a private **USA goals** folder in Google Drive (details saved in the database)
 - **IELTS**: mock/official scores with automatic overall band, 8-week plan
 - **Timeline**: Fall 2027 plan with Spring 2028 backup, add your own tasks
 
@@ -22,6 +22,7 @@ js/app.js             the app
 js/seed.js            program research data (used for demo mode)
 supabase/schema.sql   tables + security rules
 supabase/seed.sql     program data, document checklist, timeline
+apps-script/Code.gs   Google Drive upload endpoint (Google Apps Script)
 ```
 
 ## Try it first (demo mode, no setup)
@@ -58,11 +59,25 @@ In Supabase: **Authentication → URL Configuration**
 
 Open the site, enter your email, click the link you receive. Done.
 
+
+### 4. Google Drive uploads (optional, about 5 minutes)
+Files dropped on the **Documents** page are saved in a **USA goals** folder in the Google Drive of the Gmail account you use here.
+1. Sign in to that Gmail account and open https://script.google.com → **New project**. Name it `USA goals uploader`.
+2. Delete the sample code, paste all of `apps-script/Code.gs`, and fill in the 3 settings at the top:
+   `SUPABASE_URL`, `SUPABASE_ANON_KEY` (same as `js/config.js`) and `ALLOWED_EMAILS` (your email and Rajvi's – the same ones as in `allowed_users`).
+3. Choose the function **setup** in the toolbar → **Run** → **Review permissions** → pick the Gmail account → Advanced → *Go to USA goals uploader* → **Allow**. (It's your own script, so Google shows the "unverified app" screen.) This creates the **USA goals** folder.
+4. **Deploy → New deployment →** type **Web app** · Execute as **Me** · Who has access **Anyone** → **Deploy**. Copy the **Web app URL** (ends in `/exec`).
+5. Paste it into `js/config.js` as `DRIVE_UPLOAD_URL` and push.
+6. In Google Drive, right-click the **USA goals** folder → **Share** → add Rajvi's Gmail (Editor), so she can open the files too.
+
+"Anyone" here only means the address can be reached; the script refuses every upload that doesn't come with a valid sign-in from one of the allowed emails. If you change Code.gs later, use **Deploy → Manage deployments → Edit → New version** so the URL stays the same.
+
 ## Privacy
 
 - A GitHub Pages site is **public**, and a free GitHub repo used for Pages must be public. Anyone can see the code and the program research. The research workbook (Excel) is kept out of the repo on purpose.
 - The tracking data (applications, emails, scores, document links) lives in Supabase and is visible only after signing in with an approved email.
-- **Never upload passport, bank statements, mark sheets or other personal files to GitHub.** Keep them in a private place (e.g. Google Drive) and paste only the link in the Documents tab.
+- **Never upload passport, bank statements, mark sheets or other personal files to GitHub.** Use the Documents page upload (Google Drive, private) instead.
+- Uploaded files stay private in Google Drive. Only the file name, size, Drive link and uploader are stored in Supabase.
 
 ## Updating the program research
 

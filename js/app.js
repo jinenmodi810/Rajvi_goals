@@ -2,7 +2,9 @@
 (() => {
   const S = window.Store;
   const LIVING = (window.APP_CONFIG && window.APP_CONFIG.LIVING_COST_PER_YEAR) || 26000;
-  const TABLES = ["programs", "applications", "emails", "documents", "ielts_scores", "tasks"];
+  const TABLES = ["programs", "applications", "emails", "documents", "ielts_scores", "tasks", "files"];
+  const DRIVE_URL = (window.APP_CONFIG && window.APP_CONFIG.DRIVE_UPLOAD_URL) || "";
+  const MAX_MB = 25;
   const state = {};
   TABLES.forEach((t) => (state[t] = []));
   const ui = { q: "", college: "", stem: "", chance: "", track: "" };
@@ -15,6 +17,7 @@
   const $ = (s, el = document) => el.querySelector(s);
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const money = (n) => (n || n === 0) && !isNaN(n) ? "$" + Math.round(Number(n)).toLocaleString("en-US") : "—";
+  const fmtSize = (b) => !b ? "—" : b < 1048576 ? Math.max(1, Math.round(b / 1024)) + " KB" : (b / 1048576).toFixed(1) + " MB";
   const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
   const parseD = (s) => { if (!s) return null; const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
   const daysLeft = (s) => { const d = parseD(s); return d ? Math.round((d - today()) / 864e5) : null; };
@@ -230,17 +233,43 @@
     },
 
     documents() {
-      return `<div class="banner warn">Keep the actual files (passport, bank statements, mark sheets) in a private place such as Google Drive, and paste only the link here. Never upload them to GitHub.</div>
+      const files = [...state.files].sort((a, b) => String(b.uploaded_at || "").localeCompare(String(a.uploaded_at || "")));
+      const docName = (id) => (state.documents.find((d) => d.id === id) || {}).name || "—";
+      const canUpload = S.live && DRIVE_URL;
+      const fileCount = (id) => state.files.filter((f) => f.document_id === id).length;
+      return `
+      <section class="card">
+        <h2>Upload documents to Google Drive</h2>
+        ${canUpload ? `<p class="muted small">Files go privately into the <b>USA goals</b> folder in Google Drive (one subfolder per checklist item). Up to ${MAX_MB} MB each. Details are saved in the database.</p>
+        <div class="row-inline"><label class="small muted">Attach to checklist item
+          <select id="up-doc"><option value="">— General (no item) —</option>${state.documents.map((d) => `<option value="${d.id}">${esc(d.name)}</option>`).join("")}</select></label></div>
+        <div id="dropzone" class="dropzone" tabindex="0">
+          <b>Drag & drop files here</b><span class="muted small">or click to choose · PDF, images, Word, etc.</span>
+          <input type="file" id="file-input" multiple hidden>
+        </div>
+        <ul id="upload-list" class="list small"></ul>`
+        : `<div class="banner warn">${!S.live ? "Uploads work after the Supabase database is connected (sign-in is needed so only you and Rajvi can upload)." : "Add the Google Drive upload address (DRIVE_UPLOAD_URL) in js/config.js to switch on uploads – see the README."}</div>`}
+      </section>
       <section class="card"><h2>Documents checklist</h2>
-      <div class="table-wrap"><table><thead><tr><th>Document</th><th>Status</th><th>Due</th><th>Where it's kept (link)</th><th>Notes</th><th></th></tr></thead><tbody>
+      <div class="table-wrap"><table><thead><tr><th>Document</th><th>Status</th><th>Due</th><th>Files</th><th>Link (Drive folder or file)</th><th>Notes</th><th></th></tr></thead><tbody>
       ${state.documents.map((d) => { const f = (fld, type) => `data-t="documents" data-id="${d.id}" data-f="${fld}" data-type="${type}"`;
         return `<tr><td>${esc(d.name)}</td><td><select ${f("status", "text")}>${opts(DOC_STATUS, d.status)}</select></td>
         <td><input type="date" value="${esc(d.due || "")}" ${f("due", "date")}></td>
+        <td class="c">${fileCount(d.id) ? `<span class="pill green">${fileCount(d.id)}</span>` : '<span class="muted">0</span>'}</td>
         <td><input type="url" placeholder="https://drive.google.com/…" value="${esc(d.location_link || "")}" ${f("location_link", "text")}>${d.location_link ? ` <a href="${esc(d.location_link)}" target="_blank" rel="noopener">open</a>` : ""}</td>
         <td><input value="${esc(d.notes || "")}" ${f("notes", "text")}></td>
         <td><button class="ghost small" data-del="documents" data-id="${d.id}">✕</button></td></tr>`; }).join("")}
       </tbody></table></div>
       <form id="doc-form" class="inline"><input name="name" placeholder="Add another document…" required><button>Add</button></form>
+      </section>
+      <section class="card"><h2>Uploaded files</h2>
+      ${files.length ? `<div class="table-wrap"><table><thead><tr><th>File</th><th>Checklist item</th><th>Size</th><th>Uploaded by</th><th>When</th><th></th></tr></thead><tbody>
+      ${files.map((x) => `<tr><td><a href="${esc(x.drive_url)}" target="_blank" rel="noopener">${esc(x.name)}</a><div class="muted small">Drive folder: ${esc(x.folder || "USA goals")}</div></td>
+        <td>${esc(x.document_id ? docName(x.document_id) : "General")}</td><td class="nowrap">${fmtSize(x.size_bytes)}</td><td>${esc(x.uploaded_by || "")}</td>
+        <td class="nowrap">${x.uploaded_at ? new Date(x.uploaded_at).toLocaleString() : "—"}</td>
+        <td><button class="ghost small" data-del="files" data-id="${x.id}" title="Removes the record here; delete the file itself in Google Drive">✕</button></td></tr>`).join("")}
+      </tbody></table></div><p class="muted small">✕ removes the record from this list only. To delete the actual file, delete it in Google Drive.</p>`
+      : `<p class="muted">No files uploaded yet.</p>`}
       </section>`;
     },
 
@@ -318,6 +347,56 @@ Rajvi [Surname]
     $("#mail-tmpl").href = `mailto:${encodeURIComponent($("#em-to").value || "")}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(rest.join("\n").trim())}`;
   }
 
+  // ---------- uploads (Google Drive via Apps Script) ----------
+  const readB64 = (file) => new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(String(r.result).split(",")[1] || "");
+    r.onerror = () => rej(r.error); r.readAsDataURL(file);
+  });
+  async function uploadFiles(fileList) {
+    const listEl = $("#upload-list");
+    const docId = $("#up-doc") && $("#up-doc").value ? Number($("#up-doc").value) : null;
+    const doc = docId ? state.documents.find((d) => d.id === docId) : null;
+    let token;
+    try { token = await S.accessToken(); } catch (e) { token = null; }
+    if (!token) { toast("Please sign in again before uploading", true); return; }
+    for (const file of [...fileList]) {
+      const li = document.createElement("li");
+      li.innerHTML = `<span>${esc(file.name)} <span class="muted">(${fmtSize(file.size)})</span></span><span class="right">Uploading…</span>`;
+      listEl && listEl.prepend(li);
+      const status = (t, cls) => { li.lastElementChild.innerHTML = `<span class="pill ${cls}">${esc(t)}</span>`; };
+      if (file.size > MAX_MB * 1048576) { status(`Too big (max ${MAX_MB} MB)`, "red"); continue; }
+      try {
+        const data = await readB64(file);
+        const resp = await fetch(DRIVE_URL, { method: "POST", body: JSON.stringify({ token, fileName: file.name, mimeType: file.type, data, subfolder: doc ? doc.name.split(" (")[0] : "General" }) });
+        const out = await resp.json();
+        if (!out.ok) throw new Error(out.error || "Upload failed");
+        await add("files", { document_id: docId, name: out.name, mime_type: file.type, size_bytes: out.size, drive_file_id: out.id, drive_url: out.url, folder: out.folder, uploaded_by: out.uploadedBy, uploaded_at: new Date().toISOString() }, "Uploaded to Drive");
+        if (doc) {
+          const patch = { location_link: out.folderUrl || out.url };
+          if (["Not started", "In progress"].includes(doc.status)) patch.status = "Ready";
+          await save("documents", doc.id, patch);
+        }
+        status("Saved to Drive", "green");
+      } catch (e) {
+        console.error(e); status("Failed: " + (e.message || e), "red");
+      }
+    }
+    const keep = $("#upload-list") && $("#upload-list").innerHTML;
+    const sel = $("#up-doc") && $("#up-doc").value;
+    render();
+    if ($("#upload-list")) $("#upload-list").innerHTML = keep || "";
+    if ($("#up-doc")) $("#up-doc").value = sel || "";
+  }
+  document.addEventListener("dragover", (e) => { const z = e.target.closest && e.target.closest("#dropzone"); if (z) { e.preventDefault(); z.classList.add("over"); } });
+  document.addEventListener("dragleave", (e) => { const z = e.target.closest && e.target.closest("#dropzone"); if (z) z.classList.remove("over"); });
+  document.addEventListener("drop", (e) => {
+    const z = e.target.closest && e.target.closest("#dropzone");
+    if (!z) return;
+    e.preventDefault(); z.classList.remove("over");
+    if (e.dataTransfer.files.length) uploadFiles([...e.dataTransfer.files]);
+  });
+
   // ---------- render & events ----------
   function current() { const t = (location.hash || "#dashboard").slice(1); return views[t] ? t : "dashboard"; }
   function render() {
@@ -332,6 +411,8 @@ Rajvi [Surname]
     const el = e.target;
     if (el.id && el.id.startsWith("f-")) { ui[el.id.slice(2)] = el.value; if (el.id !== "f-q") render(); return; }
     if (el.id === "em-prog") { syncTemplate(); return; }
+    if (el.id === "file-input") { if (el.files.length) uploadFiles([...el.files]); el.value = ""; return; }
+    if (el.id === "up-doc") return;
     if (el.id === "em-to") { updateMailto(); return; }
     const { t, id, f, type } = el.dataset;
     if (!t || !f) return;
@@ -349,6 +430,7 @@ Rajvi [Surname]
     if (e.target.id === "tmpl") updateMailto();
   });
   document.addEventListener("click", async (e) => {
+    if (e.target.closest && e.target.closest("#dropzone") && e.target.id !== "file-input") { $("#file-input").click(); return; }
     const b = e.target.closest("button, a");
     if (!b) return;
     if (b.dataset.track) {
