@@ -1,5 +1,5 @@
 // Offline shell for the home-screen app. Data always comes live from Supabase (never cached here).
-const CACHE = "rajvi-v16";
+const CACHE = "rajvi-v19";
 const SHELL = ["./", "index.html", "css/style.css", "js/config.js", "js/seed.js", "js/options.js", "js/daily.js", "js/store.js", "js/app.js", "manifest.webmanifest", "icons/icon-192.png", "icons/apple-touch-icon.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => {

@@ -22,7 +22,7 @@
   const parseD = (s) => { if (!s) return null; const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
   const daysLeft = (s) => { const d = parseD(s); return d ? Math.round((d - today()) / 864e5) : null; };
   const fmtD = (s) => { const d = parseD(s); return d ? d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—"; };
-  const addDays = (s, n) => { const d = parseD(s) || today(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+  const addDays = (s, n) => { const d = parseD(s) || today(); d.setDate(d.getDate() + n); return iso(d); };
   const iso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 
   // Dashboard daily card: plan progress, next step, IELTS word and study tip (change every day).
@@ -40,6 +40,16 @@
     </section>`;
   };
   const prog = (id) => state.programs.find((p) => p.id === Number(id));
+  // Minutes as a whole number ("45 min" -> 45, "47.5" -> 48); empty -> null.
+  const toMin = (v) => { const n = parseFloat(String(v ?? "").replace(/[^\d.]/g, "")); return Number.isFinite(n) ? Math.round(n) : null; };
+  // Disable a form's buttons while it saves, so a double tap does not save twice.
+  async function busy(form, fn) {
+    if (form._busy) return null;
+    form._busy = true;
+    const bs = [...form.querySelectorAll("button")]; bs.forEach((x) => (x.disabled = true));
+    const old = bs.map((x) => x.textContent); if (bs[bs.length - 1]) bs[bs.length - 1].textContent = "Saving…";
+    try { return await fn(); } finally { form._busy = false; bs.forEach((x, i) => { x.disabled = false; x.textContent = old[i]; }); }
+  }
   const appFor = (pid) => state.applications.find((a) => a.program_id === pid);
   const opts = (list, cur) => list.map((v) => `<option ${v === cur ? "selected" : ""}>${esc(v)}</option>`).join("");
   const dayBadge = (s) => {
@@ -69,7 +79,9 @@
   }
   async function save(t, id, patch) {
     const r = await act(() => S.update(t, id, patch), "Saved");
-    if (r) Object.assign(state[t].find((x) => x.id === id), r);
+    const row = state[t].find((x) => x.id === id);
+    if (r && row) Object.assign(row, r);
+    return r;
   }
   async function add(t, row, msg) {
     const r = await act(() => S.insert(t, row), msg || "Added");
@@ -78,8 +90,8 @@
   }
   async function del(t, id) {
     if (!confirm("Delete this item?")) return;
-    await act(() => S.remove(t, id), "Deleted");
-    state[t] = state[t].filter((x) => x.id !== id);
+    const ok = await act(() => S.remove(t, id).then(() => true), "Deleted");
+    if (ok) state[t] = state[t].filter((x) => x.id !== id);
   }
 
   // ---------- views ----------
@@ -104,7 +116,7 @@
     return { n, today: days.has(iso(new Date())) };
   }
   // Chat history: Supabase table "chat_messages" when it exists, otherwise kept on this phone.
-  const chat = { msgs: [], local: true, busy: false };
+  const chat = { msgs: [], local: true, busy: false, queue: [], err: "" };
   const chatKey = () => "rajvi_chat_" + (me || "demo");
   async function loadChat() {
     try {
@@ -143,25 +155,43 @@
   function bubble(m) {
     return `<div class="msg ${m.role === "user" ? "me" : "bot"}">${m.role === "user" ? "" : '<span class="av">ψ</span>'}<div class="b">${m.role === "user" ? esc(m.content).replace(/\n/g, "<br>") : fmtChat(m.content)}</div></div>`;
   }
+  // Everything inside the chat list: saved messages, questions waiting their turn, the last error, typing dots.
+  function chatListHTML() {
+    if (!chat.msgs.length && !chat.queue.length && !chat.busy && !chat.err) return `<div id="chat-empty" class="chat-empty"><p>Hi${firstName() ? " " + esc(firstName()) : ""}! Ask me anything – or tap one to start:</p></div>`;
+    return chat.msgs.map(bubble).join("")
+      + chat.queue.map((t) => bubble({ role: "user", content: t }).replace('class="msg me"', 'class="msg me waiting"')).join("")
+      + (chat.err ? `<div class="msg bot err"><span class="av">!</span><div class="b">${esc(chat.err)}</div></div>` : "")
+      + (chat.busy ? `<div class="msg bot typing"><span class="av">ψ</span><div class="b"><i></i><i></i><i></i></div></div>` : "");
+  }
+  function paintChat() { const box = $("#chat-list"); if (box) { box.innerHTML = chatListHTML(); scrollChat(); } }
+  // Questions can be sent at any time: while Coach is answering, new ones wait and are answered in order.
   async function sendChat(text) {
     text = (text || "").trim();
-    if (!text || chat.busy) return;
-    chat.busy = true;
-    const box = $("#chat-list"), input = $("#chat-input");
+    if (!text) return;
+    const input = $("#chat-input");
     if (input) { input.value = ""; input.style.height = ""; }
-    $("#chat-empty") && $("#chat-empty").remove();
-    await saveChat("user", text);
-    box.insertAdjacentHTML("beforeend", bubble({ role: "user", content: text }) + `<div class="msg bot typing" id="typing"><span class="av">ψ</span><div class="b"><i></i><i></i><i></i></div></div>`);
-    scrollChat();
+    chat.err = "";
+    chat.queue.push(text);
+    paintChat();
+    if (chat.busy) return;
+    chat.busy = true;
     try {
-      const hist = chat.msgs.slice(-12).map((m) => ({ role: m.role, content: m.content }));
-      const r = await S.ask(hist);
-      await saveChat("assistant", r.reply);
-      $("#typing").outerHTML = bubble({ role: "assistant", content: r.reply });
+      while (chat.queue.length) {
+        await saveChat("user", chat.queue.shift());
+        paintChat();
+        const hist = chat.msgs.slice(-12).map((m) => ({ role: m.role, content: m.content }));
+        const r = await S.ask(hist);
+        await saveChat("assistant", (r && r.reply) || "Sorry, I didn't get an answer. Please try again.");
+        paintChat();
+      }
     } catch (e) {
-      $("#typing").outerHTML = `<div class="msg bot err"><span class="av">!</span><div class="b">${esc(e.message || e)}</div></div>`;
+      chat.err = (e && e.message) || String(e);
+      // Questions still waiting go back into the box so nothing typed is lost.
+      if (chat.queue.length) { const i = $("#chat-input"); if (i) i.value = chat.queue.join("\n"); chat.queue = []; }
+    } finally {
+      chat.busy = false;
+      paintChat();
     }
-    chat.busy = false; scrollChat();
   }
   function scrollChat() { const b = $("#chat-list"); if (b) b.scrollTop = b.scrollHeight; window.scrollTo(0, document.body.scrollHeight); }
   // ---------- IELTS daily class log ----------
@@ -191,8 +221,8 @@
     return `<section class="card"><h2>IELTS daily class log</h2>
       <p class="muted small">Tick every section she did, one or several. Each section gets its own score, minutes and remarks. Save a class and a mock test separately: both stay on the same date.</p>
       <form id="ielts-log-form" class="form">
-        <div class="row"><label>Date<input type="date" name="log_date" value="${today}"></label>
-        <label>Where<select name="kind"><option>Class</option><option>Self-study</option><option>Mock test</option><option>Tutor / 1-to-1</option></select></label></div>
+        <div class="row"><label>Date<input type="date" name="log_date" value="${esc(ui.logDate || today)}"></label>
+        <label>Where<select name="kind">${opts(["Class", "Self-study", "Mock test", "Tutor / 1-to-1"], ui.logKind || "Class")}</select></label></div>
         <div class="sec-pick">${SECTIONS.map((sec) => `<label class="sec-chip" style="--c:${SEC_COLOR[sec]}"><input type="checkbox" name="section" value="${sec}"><span>${sec}</span></label>`).join("")}</div>
         <div id="sec-scores" class="sec-scores"><p class="muted small">Tick a section above to add its score.</p></div>
         <label>Homework<input name="homework" placeholder="e.g. 2 essays"></label>
@@ -233,8 +263,17 @@
       <div class="inline"><select id="log-filter"><option value="">All sections</option>${SECTIONS.map((x) => `<option ${x === filt ? "selected" : ""}>${x}</option>`).join("")}</select><span class="muted small">${shown.length} entries</span></div>
       ${groups.length ? groups.map((g) => `<div class="log-day"><h3>${parseD(g.date).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" })}<span class="muted small"> · ${hrs(mins(g.items))}</span></h3>
         ${[...new Set(g.items.map((l) => l.kind || "Class"))].map((k) => `<div class="log-kind ${/mock/i.test(k) ? "mock" : ""}">${esc(k)}</div>${g.items.filter((l) => (l.kind || "Class") === k).map((l) => `<div class="log-item"><span class="pill" style="background:${SEC_COLOR[l.section] || "#888"};color:#fff">${esc(l.section)}</span> <span class="muted small">${l.minutes ? l.minutes + " min" : ""}${l.score ? `${l.minutes ? " · " : ""}score <b>${esc(l.score)}</b>` : ""}</span>
-          <button class="ghost small right" data-del="ielts_logs" data-id="${l.id}" title="Delete">✕</button>
-          ${l.activity ? `<div>${esc(l.activity)}</div>` : ""}${l.homework ? `<div class="small"><b>Homework:</b> ${esc(l.homework)}</div>` : ""}${l.notes ? `<div class="small muted"><b>Note:</b> ${esc(l.notes)}</div>` : ""}</div>`).join("")}`).join("")}</div>`).join("")
+          <span class="right log-btns"><button class="ghost small" data-editlog="${l.id}" title="Edit">${ui.editLog === l.id ? "Done" : "✎ Edit"}</button> <button class="ghost small" data-del="ielts_logs" data-id="${l.id}" title="Delete">✕</button></span>
+          ${ui.editLog === l.id ? `<div class="log-edit">
+            <label>Section<select data-t="ielts_logs" data-id="${l.id}" data-f="section" data-type="text">${opts(SECTIONS, l.section)}</select></label>
+            <label>Type<select data-t="ielts_logs" data-id="${l.id}" data-f="kind" data-type="text">${opts(["Class", "Self-study", "Mock test", "Tutor / 1-to-1"], l.kind || "Class")}</select></label>
+            <label>Date<input type="date" value="${esc(l.log_date)}" data-t="ielts_logs" data-id="${l.id}" data-f="log_date" data-type="date"></label>
+            <label>Score<input value="${esc(l.score || "")}" data-t="ielts_logs" data-id="${l.id}" data-f="score" data-type="text"></label>
+            <label>Minutes<input inputmode="decimal" value="${esc(l.minutes ?? "")}" data-t="ielts_logs" data-id="${l.id}" data-f="minutes" data-type="min"></label>
+            <label class="full">Remarks<textarea rows="2" data-t="ielts_logs" data-id="${l.id}" data-f="activity" data-type="text">${esc(l.activity || "")}</textarea></label>
+            <label class="full">Homework<input value="${esc(l.homework || "")}" data-t="ielts_logs" data-id="${l.id}" data-f="homework" data-type="text"></label>
+            <p class="muted small full">Each change saves when you leave the box. Press Done when finished.</p></div>`
+          : l.activity ? `<div>${esc(l.activity)}</div>` : ""}${l.homework ? `<div class="small"><b>Homework:</b> ${esc(l.homework)}</div>` : ""}${l.notes ? `<div class="small muted"><b>Note:</b> ${esc(l.notes)}</div>` : ""}</div>`).join("")}`).join("")}</div>`).join("")
       : `<p class="muted">Nothing logged yet. Save today's class above.</p>`}
     </section>`;
   }
@@ -310,7 +349,7 @@
       return `<section class="chat">
         <div class="chat-head"><span class="av big">ψ</span><div><b>Coach</b><div class="small muted">IELTS practice, applications, deadlines – knows your tracker</div></div>
           ${chat.msgs.length ? '<button class="ghost small" id="chat-clear">Clear</button>' : ""}</div>
-        <div id="chat-list" class="chat-list">${chat.msgs.length ? chat.msgs.map(bubble).join("") : `<div id="chat-empty" class="chat-empty"><p>Hi${firstName() ? " " + esc(firstName()) : ""}! Ask me anything – or tap one to start:</p></div>`}</div>
+        <div id="chat-list" class="chat-list">${chatListHTML()}</div>
         <div class="chips">${QUICK.map((q) => `<button class="chip-q" data-ask="${esc(q)}">${esc(q)}</button>`).join("")}</div>
         <form id="chat-form" class="chat-bar"><textarea id="chat-input" rows="1" placeholder="Message Coach…" enterkeyhint="send"></textarea><button aria-label="Send">➤</button></form>
         ${chat.local && S.live ? '<p class="tiny muted c">Chat history is saved on this phone.</p>' : ""}
@@ -674,13 +713,13 @@ Rajvi [Surname]
         const resp = await fetch(DRIVE_URL, { method: "POST", body: JSON.stringify({ token, fileName: file.name, mimeType: file.type, data, subfolder: doc ? doc.name.split(" (")[0] : "General" }) });
         const out = await resp.json();
         if (!out.ok) throw new Error(out.error || "Upload failed");
-        await add("files", { document_id: docId, name: out.name, mime_type: file.type, size_bytes: out.size, drive_file_id: out.id, drive_url: out.url, folder: out.folder, uploaded_by: out.uploadedBy, uploaded_at: new Date().toISOString() }, "Uploaded to Drive");
+        const rec = await add("files", { document_id: docId, name: out.name, mime_type: file.type, size_bytes: out.size, drive_file_id: out.id, drive_url: out.url, folder: out.folder, uploaded_by: out.uploadedBy, uploaded_at: new Date().toISOString() }, "Uploaded to Drive");
         if (doc) {
           const patch = { location_link: out.folderUrl || out.url };
           if (["Not started", "In progress"].includes(doc.status)) patch.status = "Ready";
           await save("documents", doc.id, patch);
         }
-        status("Saved to Drive", "green");
+        status(rec ? "Saved to Drive" : "In Drive, but not listed here – see the error", rec ? "green" : "amber");
       } catch (e) {
         console.error(e); status("Failed: " + (e.message || e), "red");
       }
@@ -693,24 +732,46 @@ Rajvi [Surname]
   }
   document.addEventListener("dragover", (e) => { const z = e.target.closest && e.target.closest("#dropzone"); if (z) { e.preventDefault(); z.classList.add("over"); } });
   document.addEventListener("dragleave", (e) => { const z = e.target.closest && e.target.closest("#dropzone"); if (z) z.classList.remove("over"); });
+  // A file dropped anywhere else must not open in the browser and leave the app.
+  const hasFiles = (e) => e.dataTransfer && [...(e.dataTransfer.types || [])].includes("Files");
+  window.addEventListener("dragover", (e) => { if (hasFiles(e)) e.preventDefault(); });
   document.addEventListener("drop", (e) => {
     const z = e.target.closest && e.target.closest("#dropzone");
-    if (!z) return;
+    if (!z) { if (hasFiles(e)) { e.preventDefault(); if ($("#dropzone")) toast("Drop files on the upload box"); } return; }
     e.preventDefault(); z.classList.remove("over");
     if (e.dataTransfer.files.length) uploadFiles([...e.dataTransfer.files]);
   });
 
   // ---------- render & events ----------
   function current() { const t = (location.hash || "#dashboard").slice(1); return views[t] ? t : "dashboard"; }
-  function render() {
+  // Redraws keep anything half-typed in the page's forms (except the form just submitted).
+  let lastView = "";
+  function snapForms() {
+    return [...document.querySelectorAll("#app form[id]")].map((f) => ({ id: f.id,
+      v: [...f.elements].filter((e) => e.name && !e.dataset.t && e.type !== "submit").map((e) => ({ n: e.name, val: e.value, c: e.checked, box: e.type === "checkbox" || e.type === "radio" })) }));
+  }
+  function restoreForms(snap, skip) {
+    snap.forEach(({ id, v }) => {
+      const f = document.getElementById(id); if (!f || id === skip) return;
+      const put = () => v.forEach((x) => {
+        if (x.box) { const el = [...f.querySelectorAll(`[name="${CSS.escape(x.n)}"]`)].find((e) => e.value === x.val); if (el) el.checked = x.c; }
+        else { const el = f.querySelector(`[name="${CSS.escape(x.n)}"]`); if (el) el.value = x.val; }
+      });
+      put(); if (id === "ielts-log-form") { secScores(); put(); }
+    });
+  }
+  function render(skipForm) {
     const t = current();
+    const snap = t === lastView ? snapForms() : [];
+    lastView = t;
     document.querySelectorAll("#tabs a, #bottombar a, #sheet a").forEach((a) => a.classList.toggle("active", a.dataset.tab === t));
     const inMore = !["dashboard", "programs", "ielts", "chat"].includes(t);
     $("#more-btn").classList.toggle("active", inMore);
     document.body.dataset.view = t;
     $("#app").innerHTML = views[t]();
     labelCells();
-    if (t === "emails") { syncTemplate(); }
+    restoreForms(snap, skipForm);
+    if (t === "emails") { syncTemplate(); restoreForms(snap, skipForm); updateMailto(); }
     if (t === "chat") setTimeout(scrollChat, 30);
   }
   // On phones table rows are shown as cards, so each cell needs its column name.
@@ -747,11 +808,14 @@ Rajvi [Surname]
     if (type === "int") v = v === "" ? 0 : parseInt(v, 10);
     if (type === "num") v = v === "" ? null : Number(v);
     if (type === "date" && v === "") v = null;
+    if (type === "min") v = toMin(v);
+    if (t === "ielts_logs" && f === "log_date" && !v) { el.value = (state.ielts_logs.find((x) => x.id === Number(id)) || {}).log_date || ""; return; }
+    if (t === "ielts_logs" && type === "text" && typeof v === "string") v = v.trim() || null;
     const patch = { [f]: v };
     if (t === "applications") patch.updated_at = new Date().toISOString();
     await save(t, Number(id), patch);
     // No redraw for text or dates: it would close the iPhone keyboard / date picker.
-    if (!(type === "date" || (type === "text" && el.tagName !== "SELECT"))) render();
+    if (!(type === "date" || type === "min" || (type === "text" && el.tagName !== "SELECT"))) render();
   });
   document.addEventListener("input", (e) => {
     if (e.target.id === "f-q") { ui.q = e.target.value; renderResults(); }
@@ -774,6 +838,8 @@ Rajvi [Surname]
       render();
     } else if (b.dataset.compose) {
       location.hash = "#emails"; setTimeout(() => { $("#em-prog").value = b.dataset.compose; syncTemplate(); }, 0);
+    } else if (b.dataset.editlog) {
+      const id = Number(b.dataset.editlog); ui.editLog = ui.editLog === id ? null : id; render();
     } else if (b.dataset.del) {
       await del(b.dataset.del, Number(b.dataset.id)); render();
     } else if (b.id === "copy-tmpl") {
@@ -795,7 +861,7 @@ Rajvi [Surname]
     } else if (b.id === "chat-clear") {
       if (!confirm("Clear this chat?")) return;
       if (!chat.local) { for (const m of chat.msgs) { try { await S.remove("chat_messages", m.id); } catch (x) { /* ignore */ } } }
-      chat.msgs = []; try { localStorage.removeItem(chatKey()); } catch (x) {}
+      chat.msgs = []; chat.err = ""; try { localStorage.removeItem(chatKey()); } catch (x) {}
       render();
     } else if (b.id === "signout") {
       await S.signOut(); location.reload();
@@ -815,16 +881,20 @@ Rajvi [Surname]
       const b = ["listening", "reading", "writing", "speaking"].map((k) => (d[k] === "" ? null : Number(d[k])));
       if (b.every((x) => x === null)) { toast("Enter at least one section score"); return; }
       const overall = b.every((x) => x !== null) ? Math.round((b.reduce((s, x) => s + x, 0) / 4) * 2) / 2 : null;
-      await add("ielts_scores", { test_date: d.test_date, kind: d.kind, listening: b[0], reading: b[1], writing: b[2], speaking: b[3], overall, notes: d.notes }, overall !== null ? `Saved – overall ${overall}` : "Saved");
+      const r = await busy(form, () => add("ielts_scores", { test_date: d.test_date || iso(new Date()), kind: d.kind, listening: b[0], reading: b[1], writing: b[2], speaking: b[3], overall, notes: d.notes || null }, overall !== null ? `Saved – overall ${overall}` : "Saved"));
+      if (!r) return;
     } else if (form.id === "ielts-log-form") {
       const secs = [...form.querySelectorAll('input[name="section"]:checked')].map((x) => x.value);
       if (!secs.length) { toast("Pick at least one section (e.g. Speaking)"); return; }
-      // One row per section, each with its own score and minutes.
-      for (const sec of secs) {
-        const sc = String(d["score_" + sec] || "").trim(), mn = parseFloat(String(d["min_" + sec] || "").replace(/[^\d.]/g, "")), rm = String(d["rem_" + sec] || "").trim();
-        await add("ielts_logs", { log_date: d.log_date || iso(new Date()), section: sec, kind: d.kind, activity: rm || null, minutes: Number.isFinite(mn) ? Math.round(mn) : null, score: sc || null, homework: d.homework.trim() || null, notes: d.notes.trim() || null }, null);
-      }
-      toast(`Saved ${d.kind}: ${secs.join(", ")} for ${fmtD(d.log_date)}`);
+      // One row per section, each with its own score, minutes and remarks. Saved in one request:
+      // if it fails nothing is saved and everything typed stays in the form.
+      const date = d.log_date || iso(new Date());
+      const rows = secs.map((sec) => ({ log_date: date, section: sec, kind: d.kind, activity: String(d["rem_" + sec] || "").trim() || null, minutes: toMin(d["min_" + sec]), score: String(d["score_" + sec] || "").trim() || null, homework: (d.homework || "").trim() || null, notes: (d.notes || "").trim() || null }));
+      const saved = await busy(form, () => act(() => S.insertMany("ielts_logs", rows)));
+      if (!saved) return;
+      state.ielts_logs.push(...saved);
+      ui.logDate = date === iso(new Date()) ? "" : date; ui.logKind = d.kind;
+      toast(`Saved ${d.kind}: ${secs.join(", ")} for ${fmtD(date)}`);
     } else if (form.id === "task-form") {
       await add("tasks", { due: d.due, track: d.track, title: d.title, done: false });
     } else if (form.id === "login-form") {
@@ -845,7 +915,7 @@ Rajvi [Surname]
       sendChat($("#chat-input").value);
       return;
     }
-    render();
+    render(form.id);
   });
 
   // Chat box: grow while typing; Enter sends (Shift+Enter = new line).
@@ -877,7 +947,7 @@ Rajvi [Surname]
     await act(() => loadAll());
     await loadChat();
     if (S.live && !state.programs.length) {
-      $("#app").innerHTML = `<section class="card"><h2>No data visible</h2><p>You're signed in as <b>${esc(session.user.email)}</b>, but nothing came back. The database may be offline or still being set up – try again in a minute.</p></section>`;
+      $("#app").innerHTML = `<section class="card narrow"><h2>Couldn't load your data</h2><p>${navigator.onLine === false ? "This phone is offline." : "The database didn't answer."} Check the internet connection, then try again.</p><button onclick="location.reload()">Try again</button></section>`;
       return;
     }
     render();

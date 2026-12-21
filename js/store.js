@@ -58,11 +58,14 @@ window.Store = (() => {
     // AI coach: calls the Supabase "chat" function with the signed-in user's token.
     async ask(messages) {
       if (!live) return { reply: "Coach works once the site is connected to Supabase." };
+      // Give up after 60 seconds so a stuck request never freezes the chat.
+      const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 60000);
       const r = await fetch(cfg.SUPABASE_URL + "/functions/v1/chat", {
-        method: "POST",
+        method: "POST", signal: ctl.signal,
         headers: { "Content-Type": "application/json", apikey: cfg.SUPABASE_ANON_KEY },
         body: JSON.stringify({ messages }),
-      });
+      }).catch((e) => { throw new Error(e.name === "AbortError" ? "Coach took too long to answer. Please send it again." : "Can't reach Coach – check the internet and try again."); })
+        .finally(() => clearTimeout(timer));
       const data = await r.json().catch(() => ({}));
       // Setup/limit messages are shown as errors and never saved as Coach replies.
       if (!r.ok || data.error) throw new Error(data.reply || data.error || "Coach is not available (" + r.status + ")");
@@ -87,6 +90,14 @@ window.Store = (() => {
         rows.push(row); write(t, rows); return row;
       }
       return check(await sb.from(t).insert(row).select().single());
+    },
+    // Several rows in one request: all are saved, or none (so a day is never half-saved).
+    async insertMany(t, rows) {
+      if (!live) {
+        const all = read(t); let id = all.reduce((m, r) => Math.max(m, r.id), 0);
+        const out = rows.map((r) => ({ ...r, id: ++id })); write(t, all.concat(out)); return out;
+      }
+      return check(await sb.from(t).insert(rows).select());
     },
     async update(t, id, patch) {
       if (!live) {
