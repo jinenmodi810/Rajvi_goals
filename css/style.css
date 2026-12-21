@@ -318,3 +318,7 @@ button.wide { width: 100%; }
 }
 /* opened from the home screen: no browser bar, so give the header room for the notch */
 @media (display-mode: standalone) { .top { padding-top: calc(12px + env(safe-area-inset-top)); } #demo-banner { display: none; } }
+
+.who-pick { text-align: center; display: grid; justify-items: center; gap: 6px; }
+.who-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin-top: 8px; }
+.who-btns button { min-height: 52px; font-size: 16px; border-radius: 14px; }

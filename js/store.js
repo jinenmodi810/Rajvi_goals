@@ -42,9 +42,10 @@ window.Store = (() => {
 
   return {
     live,
+    // No login (owner's choice): the app opens straight away; "who" is just a name picked on this phone.
     async session() {
-      if (!live) return { user: { email: "demo mode" } };
-      return check(await sb.auth.getSession()).session;
+      let who = ""; try { who = localStorage.getItem("rajvi_who") || ""; } catch (e) {}
+      return { user: { email: who || (live ? "" : "demo mode") } };
     },
     async signIn(email) {
       return check(await sb.auth.signInWithOtp({
@@ -56,11 +57,10 @@ window.Store = (() => {
     },
     // AI coach: calls the Supabase "chat" function with the signed-in user's token.
     async ask(messages) {
-      if (!live) return { reply: "Coach works once the site is connected to Supabase and you're signed in." };
-      const s = check(await sb.auth.getSession()).session;
+      if (!live) return { reply: "Coach works once the site is connected to Supabase." };
       const r = await fetch(cfg.SUPABASE_URL + "/functions/v1/chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json", apikey: cfg.SUPABASE_ANON_KEY, Authorization: "Bearer " + (s ? s.access_token : "") },
+        headers: { "Content-Type": "application/json", apikey: cfg.SUPABASE_ANON_KEY },
         body: JSON.stringify({ messages }),
       });
       const data = await r.json().catch(() => ({}));

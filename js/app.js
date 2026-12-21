@@ -80,7 +80,7 @@
   const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   let me = "";
-  const firstName = () => (/^mrajvi/i.test(me) ? "Rajvi" : /^jinen/i.test(me) ? "Jinen" : "");
+  const firstName = () => (/^(mrajvi|rajvi)/i.test(me) ? "Rajvi" : /^jinen/i.test(me) ? "Jinen" : "");
   function ieltsStreak() {
     const days = new Set(state.ielts_logs.map((l) => l.log_date));
     const d = new Date(); let n = 0;
@@ -743,6 +743,12 @@ Rajvi [Surname]
       try { await navigator.clipboard.writeText($("#tmpl").value); toast("Copied"); } catch { $("#tmpl").select(); toast("Press Ctrl/Cmd+C to copy"); }
     } else if (b.id === "reset-demo") {
       if (confirm("Reset all demo data in this browser?")) { S.resetDemo(); await loadAll(); render(); }
+    } else if (b.dataset.who) {
+      try { localStorage.setItem("rajvi_who", b.dataset.who); } catch (x) {}
+      location.reload();
+    } else if (b.id === "switch-who") {
+      try { localStorage.removeItem("rajvi_who"); } catch (x) {}
+      location.reload();
     } else if (b.dataset.ask) {
       sendChat(b.dataset.ask);
     } else if (b.id === "more-btn") {
@@ -820,20 +826,22 @@ Rajvi [Surname]
     if (!S.live) $("#demo-banner").classList.remove("hidden");
     const session = await act(() => S.session());
     if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
-    if (!session) {
-      $("#login").classList.remove("hidden"); $("#app").innerHTML = ""; $("#tabs").classList.add("hidden");
-      try { const em = localStorage.getItem("rajvi_login_email"); if (em) { $("#login-email").value = em; } } catch (x) {}
-      S.onAuth((s) => { if (s) location.reload(); });
+    if (S.live && !session.user.email) {
+      // First open on this phone: pick who is using it (no password).
+      $("#tabs").classList.add("hidden");
+      $("#app").innerHTML = `<section class="card narrow who-pick"><span class="av big">ψ</span><h2>Who's using this phone?</h2>
+        <p class="muted">Just so the app can greet you and keep your Coach chat separate.</p>
+        <div class="who-btns"><button data-who="Rajvi">🙋‍♀️ Rajvi</button><button class="ghost" data-who="Jinen">🙋‍♂️ Jinen</button></div></section>`;
       return;
     }
     me = session.user.email || "";
     $("#who").textContent = session.user.email;
     $("#bottombar").classList.remove("hidden");
-    if (S.live) $("#signout").classList.remove("hidden");
+    if (S.live) { const so = $("#signout"); so.id = "switch-who"; so.textContent = "Switch person"; so.classList.remove("hidden"); }
     await act(() => loadAll());
     await loadChat();
     if (S.live && !state.programs.length) {
-      $("#app").innerHTML = `<section class="card"><h2>No data visible</h2><p>You're signed in as <b>${esc(session.user.email)}</b>, but nothing came back. Either seed.sql hasn't been run yet, or this email isn't in the <code>allowed_users</code> table in Supabase.</p></section>`;
+      $("#app").innerHTML = `<section class="card"><h2>No data visible</h2><p>You're signed in as <b>${esc(session.user.email)}</b>, but nothing came back. The database may be offline or still being set up – try again in a minute.</p></section>`;
       return;
     }
     render();

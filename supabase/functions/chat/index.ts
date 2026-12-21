@@ -26,16 +26,11 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
 
-  const auth = req.headers.get("Authorization") ?? "";
-  const token = auth.replace(/^Bearer\s+/i, "");
-  const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
-    global: { headers: { Authorization: `Bearer ${token}` } },
-    auth: { persistSession: false },
-  });
-  const { data: u } = await sb.auth.getUser(token);
-  if (!u?.user) return json({ error: "Please sign in again." }, 401);
-  const { data: allowed } = await sb.rpc("is_allowed");
-  if (!allowed) return json({ error: "This email is not on the allowed list." }, 403);
+  // No login (owner's choice): only answer requests made from the tracker website itself.
+  const origin = req.headers.get("Origin") || "";
+  const okOrigin = origin === "https://jinenmodi810.github.io";
+  if (!okOrigin) return json({ error: "Coach only works from the tracker website." }, 403);
+  const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { auth: { persistSession: false } });
 
   // Accept the key under any of these secret names (the dashboard may show spaces instead of underscores).
   const key = ["LLM_API_KEY", "LLM API KEY", "LLM_API KEY", "GROQ_API_KEY", "GEMINI_API_KEY", "OPENAI_API_KEY"]
@@ -50,7 +45,7 @@ Deno.serve(async (req) => {
     .map((m) => ({ role: m.role, content: m.content.slice(0, 4000) }));
   if (!msgs.length || msgs[msgs.length - 1].role !== "user") return json({ error: "Send a message." }, 400);
 
-  // Her own data, read with HER permissions (row level security applies).
+  // Tracker data the website can see.
   const [programs, apps, tasks, logs, scores, docs] = await Promise.all([
     sb.from("programs").select("id,college,name,deadline_text,deadline,ielts,tuition_total,years,stem,chance,spring2028,scholarship,email,criteria"),
     sb.from("applications").select("program_id,status,decision,notes"),
