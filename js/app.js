@@ -189,15 +189,14 @@
     const shown = logs.filter((l) => !filt || l.section === filt);
     const groups = []; shown.forEach((l) => { const g = groups[groups.length - 1]; if (g && g.date === l.log_date) g.items.push(l); else groups.push({ date: l.log_date, items: [l] }); });
     return `<section class="card"><h2>IELTS daily class log</h2>
-      <p class="muted small">Tick every section she did today, one or several. Each ticked section gets its own score and minutes, saved by date.</p>
+      <p class="muted small">Tick every section she did, one or several. Each section gets its own score, minutes and remarks. Save a class and a mock test separately: both stay on the same date.</p>
       <form id="ielts-log-form" class="form">
         <div class="row"><label>Date<input type="date" name="log_date" value="${today}" max="${today}" required></label>
         <label>Where<select name="kind"><option>Class</option><option>Self-study</option><option>Mock test</option><option>Tutor / 1-to-1</option></select></label></div>
         <div class="sec-pick">${SECTIONS.map((sec) => `<label class="sec-chip" style="--c:${SEC_COLOR[sec]}"><input type="checkbox" name="section" value="${sec}"><span>${sec}</span></label>`).join("")}</div>
         <div id="sec-scores" class="sec-scores"><p class="muted small">Tick a section above to add its score.</p></div>
-        <label>What was done (required)<textarea name="activity" rows="2" placeholder="e.g. Part 2 cue card: describe a place you visited; teacher feedback on fluency"></textarea></label>
         <label>Homework<input name="homework" placeholder="e.g. 2 essays"></label>
-        <label>Notes / mistakes to fix<input name="notes" placeholder="e.g. tenses in Task 2"></label>
+        <label>General note for the day (optional)<input name="notes" placeholder="e.g. felt tired, short class"></label>
         <button>Save today's class</button>
       </form>
     </section>
@@ -225,29 +224,30 @@
     <section class="card"><h2>Scores by section</h2>
       ${scoreCards.length ? `<div class="score-grid">${scoreCards.map(({ sec, list }) => `<div class="score-card" style="--c:${SEC_COLOR[sec]}">
         <div class="small"><span class="dot" style="background:${SEC_COLOR[sec]}"></span><b>${sec}</b></div>
-        <div class="score-big">${esc(list[0].score)}</div><div class="muted small">latest · ${fmtD(list[0].log_date).replace(/, \d{4}$/, "")}</div>
-        <div class="score-hist">${list.slice(0, 8).reverse().map((l) => `<span title="${fmtD(l.log_date)}">${esc(l.score)}</span>`).join("")}</div></div>`).join("")}</div>
-        <p class="muted small">The small numbers are her last 8 scores in that section, oldest first.</p>`
+        <div class="score-big">${esc(list[0].score)}</div><div class="muted small">latest · ${fmtD(list[0].log_date).replace(/, \d{4}$/, "")}${/mock/i.test(list[0].kind || "") ? " · mock" : ""}</div>
+        <div class="score-hist">${list.slice(0, 8).reverse().map((l) => `<span class="${/mock/i.test(l.kind || "") ? "m" : ""}" title="${fmtD(l.log_date)} · ${esc(l.kind || "")}">${esc(l.score)}</span>`).join("")}</div></div>`).join("")}</div>
+        <p class="muted small">The small numbers are her last 8 scores in that section, oldest first. Red outline = mock test.</p>`
       : `<p class="muted">No scores yet. Tick a section in the daily log and fill in its score.</p>`}
     </section>
     <section class="card"><h2>Class history</h2>
       <div class="inline"><select id="log-filter"><option value="">All sections</option>${SECTIONS.map((x) => `<option ${x === filt ? "selected" : ""}>${x}</option>`).join("")}</select><span class="muted small">${shown.length} entries</span></div>
       ${groups.length ? groups.map((g) => `<div class="log-day"><h3>${parseD(g.date).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" })}<span class="muted small"> · ${hrs(mins(g.items))}</span></h3>
-        ${g.items.map((l) => `<div class="log-item"><span class="pill" style="background:${SEC_COLOR[l.section] || "#888"};color:#fff">${esc(l.section)}</span> <span class="muted small">${esc(l.kind || "")}${l.minutes ? " · " + l.minutes + " min" : ""}${l.score ? " · result " + esc(l.score) : ""}</span>
+        ${[...new Set(g.items.map((l) => l.kind || "Class"))].map((k) => `<div class="log-kind ${/mock/i.test(k) ? "mock" : ""}">${esc(k)}</div>${g.items.filter((l) => (l.kind || "Class") === k).map((l) => `<div class="log-item"><span class="pill" style="background:${SEC_COLOR[l.section] || "#888"};color:#fff">${esc(l.section)}</span> <span class="muted small">${l.minutes ? l.minutes + " min" : ""}${l.score ? `${l.minutes ? " · " : ""}score <b>${esc(l.score)}</b>` : ""}</span>
           <button class="ghost small right" data-del="ielts_logs" data-id="${l.id}" title="Delete">✕</button>
-          <div>${esc(l.activity)}</div>${l.homework ? `<div class="small"><b>Homework:</b> ${esc(l.homework)}</div>` : ""}${l.notes ? `<div class="small muted"><b>Fix:</b> ${esc(l.notes)}</div>` : ""}</div>`).join("")}</div>`).join("")
+          ${l.activity ? `<div>${esc(l.activity)}</div>` : ""}${l.homework ? `<div class="small"><b>Homework:</b> ${esc(l.homework)}</div>` : ""}${l.notes ? `<div class="small muted"><b>Note:</b> ${esc(l.notes)}</div>` : ""}</div>`).join("")}`).join("")}</div>`).join("")
       : `<p class="muted">Nothing logged yet. Save today's class above.</p>`}
     </section>`;
   }
   // Score + minutes boxes for each ticked section in the daily log form.
   function secScores() {
     const box = $("#sec-scores"); if (!box) return;
-    const keep = {}; box.querySelectorAll("input").forEach((i) => (keep[i.name] = i.value));
+    const keep = {}; box.querySelectorAll("input, textarea").forEach((i) => (keep[i.name] = i.value));
     const secs = [...document.querySelectorAll('#ielts-log-form input[name="section"]:checked')].map((x) => x.value);
     const hint = { Listening: "e.g. 7.0 or 32/40", Reading: "e.g. 6.5 or 30/40", Writing: "e.g. 6.5", Speaking: "e.g. 7.0", Vocabulary: "e.g. 18/20", Grammar: "e.g. 15/20", "Full mock": "e.g. 6.5 overall" };
     box.innerHTML = secs.length ? secs.map((sec) => `<div class="sec-row" style="--c:${SEC_COLOR[sec]}"><b>${sec}</b>
       <label>Score<input name="score_${sec}" value="${esc(keep["score_" + sec] || "")}" placeholder="${hint[sec]}"></label>
-      <label>Minutes<input type="number" name="min_${sec}" min="0" max="600" step="5" value="${esc(keep["min_" + sec] || "")}" placeholder="30"></label></div>`).join("")
+      <label>Minutes<input type="number" name="min_${sec}" min="0" max="600" step="5" value="${esc(keep["min_" + sec] || "")}" placeholder="30"></label>
+      <label class="rem">Remarks for ${sec}<textarea name="rem_${sec}" rows="2" placeholder="What was done, feedback, mistakes to fix">${esc(keep["rem_" + sec] || "")}</textarea></label></div>`).join("")
       : '<p class="muted small">Tick a section above to add its score.</p>';
   }
   const views = {
@@ -819,13 +819,12 @@ Rajvi [Surname]
     } else if (form.id === "ielts-log-form") {
       const secs = [...form.querySelectorAll('input[name="section"]:checked')].map((x) => x.value);
       if (!secs.length) { toast("Pick at least one section (e.g. Speaking)"); return; }
-      if (!d.activity.trim()) { toast("Write what was done in class"); return; }
       // One row per section, each with its own score and minutes.
       for (const sec of secs) {
-        const sc = String(d["score_" + sec] || "").trim(), mn = d["min_" + sec];
-        await add("ielts_logs", { log_date: d.log_date, section: sec, kind: d.kind, activity: d.activity.trim(), minutes: mn ? Number(mn) : null, score: sc || null, homework: d.homework.trim() || null, notes: d.notes.trim() || null }, null);
+        const sc = String(d["score_" + sec] || "").trim(), mn = d["min_" + sec], rm = String(d["rem_" + sec] || "").trim();
+        await add("ielts_logs", { log_date: d.log_date, section: sec, kind: d.kind, activity: rm || null, minutes: mn ? Number(mn) : null, score: sc || null, homework: d.homework.trim() || null, notes: d.notes.trim() || null }, null);
       }
-      toast(secs.length > 1 ? `Saved ${secs.length} sections for ${fmtD(d.log_date)}` : `Saved ${secs[0]} for ${fmtD(d.log_date)}`);
+      toast(`Saved ${d.kind}: ${secs.join(", ")} for ${fmtD(d.log_date)}`);
     } else if (form.id === "task-form") {
       await add("tasks", { due: d.due, track: d.track, title: d.title, done: false });
     } else if (form.id === "login-form") {
