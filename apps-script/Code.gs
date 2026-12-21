@@ -8,8 +8,8 @@
  * Supabase who the token belongs to and only accepts emails listed in ALLOWED_EMAILS.
  * Files are saved privately in the "USA goals" folder (one subfolder per checklist item).
  */
-const SUPABASE_URL = 'https://YOUR-PROJECT-REF.supabase.co';
-const SUPABASE_ANON_KEY = 'YOUR-ANON-PUBLIC-KEY';
+const SUPABASE_URL = 'https://jrtikbhvgjinnesjelza.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_NR4XtmbMxAwzmRHXxTP2rA_0BrZSKGQ';
 const ALLOWED_EMAILS = ['you@example.com', 'rajvi@example.com'];
 
 const ROOT_FOLDER_NAME = 'USA goals';
