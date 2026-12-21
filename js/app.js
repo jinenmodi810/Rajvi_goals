@@ -24,6 +24,21 @@
   const fmtD = (s) => { const d = parseD(s); return d ? d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—"; };
   const addDays = (s, n) => { const d = parseD(s) || today(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
   const iso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+
+  // Dashboard daily card: plan progress, next step, IELTS word and study tip (change every day).
+  const dailyCard = () => {
+    const D = window.DAILY; if (!D) return "";
+    const now = new Date(), day = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 864e5) + now.getFullYear() * 366;
+    const [w, mean, ex] = D.words[day % D.words.length], [tipT, tip] = D.tips[day % D.tips.length];
+    const done = state.tasks.filter((t) => t.done).length, all = state.tasks.length, pct = all ? Math.round(done / all * 100) : 0;
+    const next = state.tasks.filter((t) => !t.done).sort((a, b) => (a.due || "9").localeCompare(b.due || "9"))[0];
+    return `<section class="daily">
+      <div class="box"><div class="lbl">Plan progress</div><div class="word">${pct}%</div><div class="prog"><span style="width:${pct}%"></span></div><div class="small">${done} of ${all} tasks done</div>
+        ${next ? `<p class="small" style="margin:10px 0 0"><b>Today's small step:</b> ${esc(next.title)} <a href="#timeline">→</a></p>` : "<p>All tasks done 🎉</p>"}</div>
+      <div class="box"><div class="lbl">IELTS word of the day</div><div class="word">${esc(w)}</div><div>${esc(mean)}</div><div class="ex">“${esc(ex)}”</div></div>
+      <div class="box"><div class="lbl">Psychology study tip</div><div class="word">${esc(tipT)}</div><div>${esc(tip)}</div></div>
+    </section>`;
+  };
   const prog = (id) => state.programs.find((p) => p.id === Number(id));
   const appFor = (pid) => state.applications.find((a) => a.program_id === pid);
   const opts = (list, cur) => list.map((v) => `<option ${v === cur ? "selected" : ""}>${esc(v)}</option>`).join("");
@@ -242,6 +257,7 @@
         </div>
       </section>
       ${isIOS && !standalone ? `<section class="card install"><b>📲 Install as an app</b><p class="small">In Safari tap <b>Share</b> <span class="shr">⬆︎</span> then <b>Add to Home Screen</b>. It opens full-screen like a real app.</p></section>` : ""}
+      ${dailyCard()}
       <section class="stats">
         <div class="stat"><b>${apps.length}</b><span>programs tracked</span></div>
         <div class="stat"><b>${sub}</b><span>submitted</span></div>
