@@ -75,6 +75,80 @@
     return `<div class="brochures"><b>Brochure & course details:</b> ${list.map((b) => `<a class="chip" href="${esc(b.url)}" target="_blank" rel="noopener">${/pdf|word/i.test(b.label) ? "📄 " : "🔗 "}${esc(b.label)}</a>`).join(" ")}</div>`;
   }
 
+
+  // ---------- app-like extras ----------
+  const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  let me = "";
+  const firstName = () => (/^mrajvi/i.test(me) ? "Rajvi" : /^jinen/i.test(me) ? "Jinen" : "");
+  function ieltsStreak() {
+    const days = new Set(state.ielts_logs.map((l) => l.log_date));
+    const d = new Date(); let n = 0;
+    if (!days.has(iso(d))) d.setDate(d.getDate() - 1);
+    while (days.has(iso(d))) { n++; d.setDate(d.getDate() - 1); }
+    return { n, today: days.has(iso(new Date())) };
+  }
+  // Chat history: Supabase table "chat_messages" when it exists, otherwise kept on this phone.
+  const chat = { msgs: [], local: true, busy: false };
+  const chatKey = () => "rajvi_chat_" + (me || "demo");
+  async function loadChat() {
+    try {
+      if (!S.live) throw new Error("demo");
+      chat.msgs = await S.list("chat_messages"); chat.local = false;
+    } catch (e) {
+      chat.local = true;
+      try { chat.msgs = JSON.parse(localStorage.getItem(chatKey()) || "[]"); } catch (x) { chat.msgs = []; }
+    }
+  }
+  async function saveChat(role, content) {
+    const m = { role, content, created_at: new Date().toISOString() };
+    if (!chat.local) {
+      try { const r = await S.insert("chat_messages", { role, content }); chat.msgs.push(r); return; }
+      catch (e) { chat.local = true; }
+    }
+    m.id = Date.now(); chat.msgs.push(m);
+    try { localStorage.setItem(chatKey(), JSON.stringify(chat.msgs.slice(-200))); } catch (e) { /* full */ }
+  }
+  // Tiny, safe formatter for Coach replies: **bold**, bullet lines, line breaks.
+  function fmtChat(t) {
+    return esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+      .split("\n").map((l) => /^\s*([-*•]|\d+\.)\s+/.test(l) ? `<span class="li">${l.replace(/^\s*([-*•])\s+/, "• ")}</span>` : l).join("<br>")
+      .replace(/(<\/span>)<br>/g, "$1");
+  }
+  const QUICK = [
+    "What should I study today?",
+    "Give me an IELTS Speaking Part 2 cue card",
+    "Give me a Writing Task 2 question and check my answer",
+    "Which application deadline is next?",
+    "Compare Roosevelt I/O and Elmhurst I/O for me",
+    "Draft an inquiry email to Elmhurst admissions",
+    "5 advanced words for IELTS with examples",
+    "Am I on track for Fall 2027?",
+  ];
+  function bubble(m) {
+    return `<div class="msg ${m.role === "user" ? "me" : "bot"}">${m.role === "user" ? "" : '<span class="av">ψ</span>'}<div class="b">${m.role === "user" ? esc(m.content).replace(/\n/g, "<br>") : fmtChat(m.content)}</div></div>`;
+  }
+  async function sendChat(text) {
+    text = (text || "").trim();
+    if (!text || chat.busy) return;
+    chat.busy = true;
+    const box = $("#chat-list"), input = $("#chat-input");
+    if (input) { input.value = ""; input.style.height = ""; }
+    $("#chat-empty") && $("#chat-empty").remove();
+    await saveChat("user", text);
+    box.insertAdjacentHTML("beforeend", bubble({ role: "user", content: text }) + `<div class="msg bot typing" id="typing"><span class="av">ψ</span><div class="b"><i></i><i></i><i></i></div></div>`);
+    scrollChat();
+    try {
+      const hist = chat.msgs.slice(-12).map((m) => ({ role: m.role, content: m.content }));
+      const r = await S.ask(hist);
+      await saveChat("assistant", r.reply);
+      $("#typing").outerHTML = bubble({ role: "assistant", content: r.reply });
+    } catch (e) {
+      $("#typing").outerHTML = `<div class="msg bot err"><span class="av">!</span><div class="b">${esc(e.message || e)}</div></div>`;
+    }
+    chat.busy = false; scrollChat();
+  }
+  function scrollChat() { const b = $("#chat-list"); if (b) b.scrollTop = b.scrollHeight; window.scrollTo(0, document.body.scrollHeight); }
   // ---------- IELTS daily class log ----------
   const SECTIONS = ["Listening", "Reading", "Writing", "Speaking", "Vocabulary", "Grammar", "Full mock"];
   const SEC_COLOR = { Listening: "#3b82c4", Reading: "#2f8f6b", Writing: "#b7791f", Speaking: "#9b4dca", Vocabulary: "#c2410c", Grammar: "#0f766e", "Full mock": "#be123c" };
@@ -153,7 +227,21 @@
         .sort((a, b) => (tracked.has(b.id) - tracked.has(a.id)) || a.deadline.localeCompare(b.deadline)).slice(0, 7);
       const tasks = state.tasks.filter((t) => !t.done).sort((a, b) => (a.due || "9").localeCompare(b.due || "9")).slice(0, 6);
       const follow = state.emails.filter((e) => !e.reply_received && e.follow_up_on && daysLeft(e.follow_up_on) <= 0);
+      const hr = new Date().getHours();
+      const hello = (hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening") + (firstName() ? ", " + firstName() : "");
+      const nextP = state.programs.filter((p) => p.deadline && daysLeft(p.deadline) >= 0).sort((a, b) => (tracked.has(b.id) - tracked.has(a.id)) || a.deadline.localeCompare(b.deadline))[0];
+      const fall = daysLeft("2027-08-23");
+      const st = ieltsStreak();
       return `
+      <section class="hero">
+        <div class="hero-top"><div><p class="hello">${esc(hello)} 👋</p><h2>${fall} days to Chicago</h2><p class="hero-sub">Fall 2027 classes start late August</p></div><span class="hero-logo">ψ</span></div>
+        <div class="hero-tiles">
+          <a class="tile" href="#ielts"><b>${st.n}🔥</b><span>${st.today ? "IELTS logged today" : st.n ? "day streak – log today" : "Log today's class"}</span></a>
+          <a class="tile" href="#programs"><b>${nextP ? daysLeft(nextP.deadline) + "d" : "—"}</b><span>${nextP ? "next deadline: " + esc(nextP.college) : "no dated deadline"}</span></a>
+          <a class="tile" href="#chat"><b>✨</b><span>Ask Coach anything</span></a>
+        </div>
+      </section>
+      ${isIOS && !standalone ? `<section class="card install"><b>📲 Install as an app</b><p class="small">In Safari tap <b>Share</b> <span class="shr">⬆︎</span> then <b>Add to Home Screen</b>. It opens full-screen like a real app.</p></section>` : ""}
       <section class="stats">
         <div class="stat"><b>${apps.length}</b><span>programs tracked</span></div>
         <div class="stat"><b>${sub}</b><span>submitted</span></div>
@@ -180,6 +268,18 @@
           <a href="#timeline" class="small">Full timeline →</a>
         </section>
       </div>`;
+    },
+
+    chat() {
+      return `<section class="chat">
+        <div class="chat-head"><span class="av big">ψ</span><div><b>Coach</b><div class="small muted">IELTS practice, applications, deadlines – knows your tracker</div></div>
+          ${chat.msgs.length ? '<button class="ghost small" id="chat-clear">Clear</button>' : ""}</div>
+        <div id="chat-list" class="chat-list">${chat.msgs.length ? chat.msgs.map(bubble).join("") : `<div id="chat-empty" class="chat-empty"><p>Hi${firstName() ? " " + esc(firstName()) : ""}! Ask me anything – or tap one to start:</p></div>`}</div>
+        <div class="chips">${QUICK.map((q) => `<button class="chip-q" data-ask="${esc(q)}">${esc(q)}</button>`).join("")}</div>
+        <form id="chat-form" class="chat-bar"><textarea id="chat-input" rows="1" placeholder="Message Coach…" enterkeyhint="send"></textarea><button aria-label="Send">➤</button></form>
+        ${chat.local && S.live ? '<p class="tiny muted c">Chat history is saved on this phone.</p>' : ""}
+        <p class="tiny muted c">Coach can make mistakes – confirm fees and deadlines with each college.</p>
+      </section>`;
     },
 
     programs() {
@@ -568,10 +668,14 @@ Rajvi [Surname]
   function current() { const t = (location.hash || "#dashboard").slice(1); return views[t] ? t : "dashboard"; }
   function render() {
     const t = current();
-    document.querySelectorAll("#tabs a").forEach((a) => a.classList.toggle("active", a.dataset.tab === t));
+    document.querySelectorAll("#tabs a, #bottombar a, #sheet a").forEach((a) => a.classList.toggle("active", a.dataset.tab === t));
+    const inMore = !["dashboard", "programs", "ielts", "chat"].includes(t);
+    $("#more-btn").classList.toggle("active", inMore);
+    document.body.dataset.view = t;
     $("#app").innerHTML = views[t]();
     labelCells();
     if (t === "emails") { syncTemplate(); }
+    if (t === "chat") setTimeout(scrollChat, 30);
   }
   // On phones table rows are shown as cards, so each cell needs its column name.
   function labelCells() {
@@ -586,7 +690,8 @@ Rajvi [Surname]
     [".cards", ".filters .muted"].forEach((s) => $("#app " + s).replaceWith(tmp.querySelector(s)));
   }
   window.addEventListener("hashchange", () => {
-    render(); window.scrollTo(0, 0);
+    $("#sheet").classList.add("hidden");
+    render(); if (current() !== "chat") window.scrollTo(0, 0);
     const tab = $("#tabs a.active"), bar = $("#tabs");
     bar.scrollLeft = tab.offsetLeft - (bar.clientWidth - tab.offsetWidth) / 2;
   });
@@ -617,6 +722,7 @@ Rajvi [Surname]
   });
   document.addEventListener("click", async (e) => {
     if (e.target.closest && e.target.closest("#dropzone") && e.target.id !== "file-input") { $("#file-input").click(); return; }
+    if (e.target.id === "sheet") { $("#sheet").classList.add("hidden"); return; }
     const b = e.target.closest("button, a");
     if (!b) return;
     if (b.dataset.track) {
@@ -637,6 +743,17 @@ Rajvi [Surname]
       try { await navigator.clipboard.writeText($("#tmpl").value); toast("Copied"); } catch { $("#tmpl").select(); toast("Press Ctrl/Cmd+C to copy"); }
     } else if (b.id === "reset-demo") {
       if (confirm("Reset all demo data in this browser?")) { S.resetDemo(); await loadAll(); render(); }
+    } else if (b.dataset.ask) {
+      sendChat(b.dataset.ask);
+    } else if (b.id === "more-btn") {
+      $("#sheet").classList.toggle("hidden");
+    } else if (b.id === "sheet-close") {
+      $("#sheet").classList.add("hidden");
+    } else if (b.id === "chat-clear") {
+      if (!confirm("Clear this chat?")) return;
+      if (!chat.local) { for (const m of chat.msgs) { try { await S.remove("chat_messages", m.id); } catch (x) { /* ignore */ } } }
+      chat.msgs = []; try { localStorage.removeItem(chatKey()); } catch (x) {}
+      render();
     } else if (b.id === "signout") {
       await S.signOut(); location.reload();
     }
@@ -670,25 +787,51 @@ Rajvi [Surname]
       await add("tasks", { due: d.due, track: d.track, title: d.title, done: false });
     } else if (form.id === "login-form") {
       const email = $("#login-email").value.trim();
-      await act(() => S.signIn(email));
-      $("#login-msg").textContent = "Check your inbox for the sign-in link (it can take a minute).";
+      const ok = await act(() => S.signIn(email).then(() => true));
+      if (!ok) return;
+      try { localStorage.setItem("rajvi_login_email", email); } catch (x) {}
+      $("#code-form").classList.remove("hidden");
+      $("#login-msg").textContent = "Email sent! Type the 6-digit code from it above (or open the link on this device). It can take a minute.";
+      setTimeout(() => $("#login-code").focus(), 100);
+      return;
+    } else if (form.id === "code-form") {
+      const email = $("#login-email").value.trim() || (localStorage.getItem("rajvi_login_email") || "");
+      const ok = await act(() => S.verifyCode(email, $("#login-code").value.replace(/\s/g, "")).then(() => true));
+      if (ok) location.reload();
+      return;
+    } else if (form.id === "chat-form") {
+      sendChat($("#chat-input").value);
       return;
     }
     render();
+  });
+
+  // Chat box: grow while typing; Enter sends (Shift+Enter = new line).
+  document.addEventListener("input", (e) => {
+    if (e.target.id === "chat-input") { const t = e.target; t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 140) + "px"; }
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.target.id === "chat-input" && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendChat(e.target.value); }
+    if (e.key === "Escape") $("#sheet").classList.add("hidden");
   });
 
   // ---------- start ----------
   async function start() {
     if (!S.live) $("#demo-banner").classList.remove("hidden");
     const session = await act(() => S.session());
+    if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
     if (!session) {
       $("#login").classList.remove("hidden"); $("#app").innerHTML = ""; $("#tabs").classList.add("hidden");
+      try { const em = localStorage.getItem("rajvi_login_email"); if (em) { $("#login-email").value = em; } } catch (x) {}
       S.onAuth((s) => { if (s) location.reload(); });
       return;
     }
+    me = session.user.email || "";
     $("#who").textContent = session.user.email;
+    $("#bottombar").classList.remove("hidden");
     if (S.live) $("#signout").classList.remove("hidden");
     await act(() => loadAll());
+    await loadChat();
     if (S.live && !state.programs.length) {
       $("#app").innerHTML = `<section class="card"><h2>No data visible</h2><p>You're signed in as <b>${esc(session.user.email)}</b>, but nothing came back. Either seed.sql hasn't been run yet, or this email isn't in the <code>allowed_users</code> table in Supabase.</p></section>`;
       return;

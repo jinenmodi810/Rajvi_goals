@@ -51,6 +51,22 @@ window.Store = (() => {
         email, options: { emailRedirectTo: location.origin + location.pathname }
       }));
     },
+    async verifyCode(email, token) {
+      return check(await sb.auth.verifyOtp({ email, token, type: "email" }));
+    },
+    // AI coach: calls the Supabase "chat" function with the signed-in user's token.
+    async ask(messages) {
+      if (!live) return { reply: "Coach works once the site is connected to Supabase and you're signed in." };
+      const s = check(await sb.auth.getSession()).session;
+      const r = await fetch(cfg.SUPABASE_URL + "/functions/v1/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: cfg.SUPABASE_ANON_KEY, Authorization: "Bearer " + (s ? s.access_token : "") },
+        body: JSON.stringify({ messages }),
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok || (data.error && !data.reply)) throw new Error(data.error || "Coach is not available (" + r.status + ")");
+      return data;
+    },
     async accessToken() {
       if (!live) return null;
       const s = check(await sb.auth.getSession()).session;
