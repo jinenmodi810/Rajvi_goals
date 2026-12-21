@@ -37,7 +37,9 @@ Deno.serve(async (req) => {
   const { data: allowed } = await sb.rpc("is_allowed");
   if (!allowed) return json({ error: "This email is not on the allowed list." }, 403);
 
-  const key = Deno.env.get("LLM_API_KEY");
+  // Accept the key under any of these secret names (the dashboard may show spaces instead of underscores).
+  const key = ["LLM_API_KEY", "LLM API KEY", "LLM_API KEY", "GROQ_API_KEY", "GEMINI_API_KEY", "OPENAI_API_KEY"]
+    .map((n) => (Deno.env.get(n) || "").trim()).find((v) => v.length > 10);
   if (!key) return json({ error: "no_key", reply: "The AI key hasn't been added yet. Add LLM_API_KEY in Supabase → Edge Functions → Secrets." });
 
   let body: { messages?: { role: string; content: string }[] } = {};
