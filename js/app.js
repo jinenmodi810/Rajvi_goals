@@ -2,7 +2,7 @@
 (() => {
   const S = window.Store;
   const LIVING = (window.APP_CONFIG && window.APP_CONFIG.LIVING_COST_PER_YEAR) || 26000;
-  const TABLES = ["programs", "applications", "emails", "documents", "ielts_scores", "tasks", "files"];
+  const TABLES = ["programs", "applications", "emails", "documents", "ielts_scores", "ielts_logs", "tasks", "files"];
   const DRIVE_URL = (window.APP_CONFIG && window.APP_CONFIG.DRIVE_UPLOAD_URL) || "";
   const MAX_MB = 25;
   const state = {};
@@ -73,6 +73,73 @@
   function brochureLinks(list) {
     if (!list || !list.length) return "";
     return `<div class="brochures"><b>Brochure & course details:</b> ${list.map((b) => `<a class="chip" href="${esc(b.url)}" target="_blank" rel="noopener">${/pdf|word/i.test(b.label) ? "📄 " : "🔗 "}${esc(b.label)}</a>`).join(" ")}</div>`;
+  }
+
+  // ---------- IELTS daily class log ----------
+  const SECTIONS = ["Listening", "Reading", "Writing", "Speaking", "Vocabulary", "Grammar", "Full mock"];
+  const SEC_COLOR = { Listening: "#3b82c4", Reading: "#2f8f6b", Writing: "#b7791f", Speaking: "#9b4dca", Vocabulary: "#c2410c", Grammar: "#0f766e", "Full mock": "#be123c" };
+  function dailyLog() {
+    const logs = [...state.ielts_logs].sort((a, b) => (b.log_date || "").localeCompare(a.log_date || "") || b.id - a.id);
+    const today = iso(new Date());
+    const dayStr = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return iso(d); };
+    const days = new Set(logs.map((l) => l.log_date));
+    let streak = 0; for (let i = days.has(today) ? 0 : 1; days.has(dayStr(i)); i++) streak++;
+    const since = (n) => logs.filter((l) => l.log_date >= dayStr(n - 1));
+    const mins = (arr) => arr.reduce((m, l) => m + (Number(l.minutes) || 0), 0);
+    const hrs = (m) => (m >= 60 ? `${Math.floor(m / 60)}h ${m % 60 ? (m % 60) + "m" : ""}` : `${m}m`);
+    const last30 = since(30);
+    const perSec = SECTIONS.map((sec) => { const a = last30.filter((l) => l.section === sec); const last = logs.find((l) => l.section === sec); return { sec, n: a.length, m: mins(a), last: last && last.log_date }; });
+    const maxN = Math.max(1, ...perSec.map((x) => x.n));
+    // 5-week calendar, Monday first
+    const start = new Date(); start.setDate(start.getDate() - ((start.getDay() + 6) % 7) - 28);
+    const cells = []; for (let i = 0; i < 35; i++) { const d = new Date(start); d.setDate(start.getDate() + i); cells.push(iso(d)); }
+    const byDay = {}; logs.forEach((l) => (byDay[l.log_date] = byDay[l.log_date] || []).push(l));
+    const filt = ui.logSec || "";
+    const shown = logs.filter((l) => !filt || l.section === filt);
+    const groups = []; shown.forEach((l) => { const g = groups[groups.length - 1]; if (g && g.date === l.log_date) g.items.push(l); else groups.push({ date: l.log_date, items: [l] }); });
+    return `<section class="card"><h2>IELTS daily class log</h2>
+      <p class="muted small">After each class, tick only the section(s) she did today – one is enough. Each one is saved by date.</p>
+      <form id="ielts-log-form" class="form">
+        <div class="row"><label>Date<input type="date" name="log_date" value="${today}" max="${today}" required></label>
+        <label>Where<select name="kind"><option>Class</option><option>Self-study</option><option>Mock test</option><option>Tutor / 1-to-1</option></select></label></div>
+        <div class="sec-pick">${SECTIONS.map((sec) => `<label class="sec-chip" style="--c:${SEC_COLOR[sec]}"><input type="checkbox" name="section" value="${sec}"><span>${sec}</span></label>`).join("")}</div>
+        <label>What was done (required)<textarea name="activity" rows="2" placeholder="e.g. Part 2 cue card: describe a place you visited; teacher feedback on fluency"></textarea></label>
+        <div class="row3"><label>Minutes (total)<input type="number" name="minutes" min="0" max="600" step="5" placeholder="60"></label>
+        <label>Score / result<input name="score" placeholder="e.g. 6.5 or 28/40"></label>
+        <label>Homework<input name="homework" placeholder="e.g. 2 essays"></label></div>
+        <label>Notes / mistakes to fix<input name="notes" placeholder="e.g. tenses in Task 2"></label>
+        <button>Save today's class</button>
+      </form>
+    </section>
+    <section class="card"><h2>IELTS dashboard</h2>
+      <div class="stats">
+        <div class="stat"><b>${streak}</b><span>day streak</span></div>
+        <div class="stat"><b>${new Set(since(7).map((l) => l.log_date)).size}/7</b><span>days studied this week</span></div>
+        <div class="stat"><b>${hrs(mins(since(7)))}</b><span>study time, last 7 days</span></div>
+        <div class="stat"><b>${days.size}</b><span>days logged in total</span></div>
+        <div class="stat"><b>${logs[0] ? fmtD(logs[0].log_date).replace(/, \d{4}$/, "") : "—"}</b><span>last class</span></div>
+      </div>
+      <div class="grid2 ielts-dash">
+        <div><h3>Last 5 weeks</h3>
+          <div class="cal"><div class="cal-h">${["M", "T", "W", "T", "F", "S", "S"].map((x) => `<span>${x}</span>`).join("")}</div>
+          <div class="cal-g">${cells.map((c) => { const it = byDay[c] || []; const secs = [...new Set(it.map((l) => l.section))]; return `<span class="cal-d ${c === today ? "today" : ""} ${c > today ? "future" : ""}" title="${fmtD(c)}${secs.length ? ": " + esc(secs.join(", ")) : ""}"><i>${Number(c.slice(8))}</i><em>${secs.map((x) => `<b style="background:${SEC_COLOR[x] || "#888"}"></b>`).join("")}</em></span>`; }).join("")}</div></div>
+          <p class="muted small">Each coloured dot is a section done that day.</p></div>
+        <div><h3>Sections, last 30 days</h3>
+          <table class="sec-table"><tbody>${perSec.map((x) => `<tr><td><span class="dot" style="background:${SEC_COLOR[x.sec]}"></span>${x.sec}</td>
+            <td class="wide"><div class="sbar"><span style="width:${(x.n / maxN) * 100}%;background:${SEC_COLOR[x.sec]}"></span></div></td>
+            <td class="nowrap small">${x.n}× · ${hrs(x.m)}</td><td class="nowrap small muted">${x.last ? (x.last === today ? "today" : `${Math.round((parseD(today) - parseD(x.last)) / 864e5)}d ago`) : "not yet"}</td></tr>`).join("")}</tbody></table>
+          ${(() => { const gap = perSec.filter((x) => ["Listening", "Reading", "Writing", "Speaking"].includes(x.sec)).sort((a, b) => (a.last || "").localeCompare(b.last || ""))[0]; return gap && logs.length ? `<p class="hint">Next focus: <b>${gap.sec}</b> – ${gap.last ? "last done " + fmtD(gap.last) : "not practised yet"}.</p>` : ""; })()}
+        </div>
+      </div>
+    </section>
+    <section class="card"><h2>Class history</h2>
+      <div class="inline"><select id="log-filter"><option value="">All sections</option>${SECTIONS.map((x) => `<option ${x === filt ? "selected" : ""}>${x}</option>`).join("")}</select><span class="muted small">${shown.length} entries</span></div>
+      ${groups.length ? groups.map((g) => `<div class="log-day"><h3>${parseD(g.date).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" })}<span class="muted small"> · ${hrs(mins(g.items))}</span></h3>
+        ${g.items.map((l) => `<div class="log-item"><span class="pill" style="background:${SEC_COLOR[l.section] || "#888"};color:#fff">${esc(l.section)}</span> <span class="muted small">${esc(l.kind || "")}${l.minutes ? " · " + l.minutes + " min" : ""}${l.score ? " · result " + esc(l.score) : ""}</span>
+          <button class="ghost small right" data-del="ielts_logs" data-id="${l.id}" title="Delete">✕</button>
+          <div>${esc(l.activity)}</div>${l.homework ? `<div class="small"><b>Homework:</b> ${esc(l.homework)}</div>` : ""}${l.notes ? `<div class="small muted"><b>Fix:</b> ${esc(l.notes)}</div>` : ""}</div>`).join("")}</div>`).join("")
+      : `<p class="muted">Nothing logged yet. Save today's class above.</p>`}
+    </section>`;
   }
   const views = {
     dashboard() {
@@ -374,24 +441,25 @@
 
     ielts() {
       const sc = [...state.ielts_scores].sort((a, b) => (a.test_date || "").localeCompare(b.test_date || ""));
+      const daily = dailyLog();
       const bar = (v) => `<div class="bar"><span style="width:${Math.min(100, (Number(v) || 0) / 9 * 100)}%"></span><i style="left:${7 / 9 * 100}%"></i></div>`;
       const plan = [["Week 1", "Diagnostic: one full Cambridge IELTS Academic test, timed. Start an error log."], ["Week 2", "Listening: a section daily + all Section 4 lectures; spelling practice."], ["Week 3", "Reading: 2 passages/day, 20 min each; True/False/Not Given, matching headings."], ["Week 4", "Writing Task 1: one chart report/day (150+ words, 20 min)."], ["Week 5", "Writing Task 2: one essay/day (250+ words, 40 min); rewrite after feedback."], ["Week 6", "Speaking: daily Part 2 cue cards recorded; Part 3 practice with a partner."], ["Week 7", "2–3 full timed mocks; fix the weakest band."], ["Week 8", "Light practice, sleep, check test-centre rules; bring passport."]];
-      return `<div class="grid2">
+      return `${daily}<div class="grid2">
       <section class="card"><h2>Add a score</h2>
         <form id="ielts-form" class="form">
           <div class="row"><label>Date<input type="date" name="test_date" value="${iso(new Date())}" required></label>
           <label>Type<select name="kind"><option>Mock</option><option>Official</option></select></label></div>
-          <div class="row4">${["listening", "reading", "writing", "speaking"].map((k) => `<label>${k[0].toUpperCase() + k.slice(1)}<input type="number" step="0.5" min="0" max="9" name="${k}" required></label>`).join("")}</div>
+          <div class="row4">${["listening", "reading", "writing", "speaking"].map((k) => `<label>${k[0].toUpperCase() + k.slice(1)}<input type="number" step="0.5" min="0" max="9" name="${k}" placeholder="—"></label>`).join("")}</div>
           <label>Notes<input name="notes"></label>
           <button>Save score</button>
         </form>
-        <p class="muted small">Overall is calculated as the average of the four bands, rounded to the nearest 0.5 (IELTS rule). Target: 7.0 overall and 7.0 in each band.</p>
+        <p class="muted small">Fill only the sections she was tested on. Overall is shown only when all four are filled: it is the average of the four bands, rounded to the nearest 0.5 (IELTS rule). Target: 7.0 overall and 7.0 in each band.</p>
       </section>
       <section class="card"><h2>8-week plan</h2><ol class="plan">${plan.map(([w, t]) => `<li><b>${w}</b> ${t}</li>`).join("")}</ol></section></div>
       <section class="card"><h2>Scores</h2>
       ${sc.length ? `<div class="table-wrap"><table><thead><tr><th>Date</th><th>Type</th><th>L</th><th>R</th><th>W</th><th>S</th><th>Overall</th><th class="wide">Progress to 9 (line = 7.0)</th><th>Notes</th><th></th></tr></thead><tbody>
-      ${sc.map((s) => `<tr><td class="nowrap">${fmtD(s.test_date)}</td><td>${esc(s.kind)}</td>${["listening", "reading", "writing", "speaking"].map((k) => `<td class="${Number(s[k]) < 7 ? "low" : ""}">${esc(s[k])}</td>`).join("")}
-        <td><b>${esc(s.overall)}</b></td><td>${bar(s.overall)}</td><td>${esc(s.notes || "")}</td><td><button class="ghost small" data-del="ielts_scores" data-id="${s.id}">✕</button></td></tr>`).join("")}
+      ${sc.map((s) => `<tr><td class="nowrap">${fmtD(s.test_date)}</td><td>${esc(s.kind)}</td>${["listening", "reading", "writing", "speaking"].map((k) => `<td class="${s[k] !== null && s[k] !== "" && Number(s[k]) < 7 ? "low" : ""}">${s[k] === null || s[k] === "" ? "—" : esc(s[k])}</td>`).join("")}
+        <td><b>${s.overall === null || s.overall === "" ? "—" : esc(s.overall)}</b></td><td>${s.overall ? bar(s.overall) : '<span class="muted small">partial test</span>'}</td><td>${esc(s.notes || "")}</td><td><button class="ghost small" data-del="ielts_scores" data-id="${s.id}">✕</button></td></tr>`).join("")}
       </tbody></table></div>` : `<p class="muted">No scores yet. Add her first mock test result above.</p>`}
       </section>`;
     },
@@ -527,6 +595,7 @@ Rajvi [Surname]
     const el = e.target;
     if (el.id && el.id.startsWith("f-")) { ui[el.id.slice(2)] = el.value; if (el.id !== "f-q") render(); return; }
     if (el.id === "em-prog") { syncTemplate(); return; }
+    if (el.id === "log-filter") { ui.logSec = el.value; render(); return; }
     if (el.id === "file-input") { if (el.files.length) uploadFiles([...el.files]); el.value = ""; return; }
     if (el.id === "up-doc") return;
     if (el.id === "em-to") { updateMailto(); return; }
@@ -583,9 +652,20 @@ Rajvi [Surname]
     } else if (form.id === "doc-form") {
       await add("documents", { name: d.name, status: "Not started" });
     } else if (form.id === "ielts-form") {
-      const b = ["listening", "reading", "writing", "speaking"].map((k) => Number(d[k]));
-      const overall = Math.round((b.reduce((s, x) => s + x, 0) / 4) * 2) / 2;
-      await add("ielts_scores", { test_date: d.test_date, kind: d.kind, listening: b[0], reading: b[1], writing: b[2], speaking: b[3], overall, notes: d.notes }, `Saved – overall ${overall}`);
+      const b = ["listening", "reading", "writing", "speaking"].map((k) => (d[k] === "" ? null : Number(d[k])));
+      if (b.every((x) => x === null)) { toast("Enter at least one section score"); return; }
+      const overall = b.every((x) => x !== null) ? Math.round((b.reduce((s, x) => s + x, 0) / 4) * 2) / 2 : null;
+      await add("ielts_scores", { test_date: d.test_date, kind: d.kind, listening: b[0], reading: b[1], writing: b[2], speaking: b[3], overall, notes: d.notes }, overall !== null ? `Saved – overall ${overall}` : "Saved");
+    } else if (form.id === "ielts-log-form") {
+      const secs = [...form.querySelectorAll('input[name="section"]:checked')].map((x) => x.value);
+      if (!secs.length) { toast("Pick at least one section (e.g. Speaking)"); return; }
+      if (!d.activity.trim()) { toast("Write what was done in class"); return; }
+      // Total minutes are split across the sections ticked, so time is not counted twice.
+      const per = d.minutes ? Math.round(Number(d.minutes) / secs.length) : null;
+      for (const sec of secs) {
+        await add("ielts_logs", { log_date: d.log_date, section: sec, kind: d.kind, activity: d.activity.trim(), minutes: per, score: d.score.trim() || null, homework: d.homework.trim() || null, notes: d.notes.trim() || null }, null);
+      }
+      toast(secs.length > 1 ? `Saved ${secs.length} sections for ${fmtD(d.log_date)}` : `Saved ${secs[0]} for ${fmtD(d.log_date)}`);
     } else if (form.id === "task-form") {
       await add("tasks", { due: d.due, track: d.track, title: d.title, done: false });
     } else if (form.id === "login-form") {

@@ -195,3 +195,37 @@ td:first-child { min-width: 190px; }
 .brochures>b{display:block;line-height:1.4;margin-bottom:.2rem}
 .brochures .chip{display:inline-block;padding:.15rem .6rem;margin:.1rem .2rem .1rem 0;border:1px solid #c9d6ea;border-radius:999px;background:#f3f7fd;text-decoration:none;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .brochures .chip:hover{background:#e3ecfa}
+
+/* ---- IELTS daily log ---- */
+.row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.sec-pick { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
+.sec-chip { position: relative; cursor: pointer; }
+.sec-chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.sec-chip span { display: inline-block; padding: 8px 14px; border-radius: 999px; border: 2px solid var(--c); color: var(--c); font-weight: 600; font-size: 14px; background: #fff; user-select: none; }
+.sec-chip input:checked + span { background: var(--c); color: #fff; }
+.sec-chip input:focus-visible + span { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.ielts-dash h3 { margin: 4px 0 10px; }
+.cal { max-width: 360px; }
+.cal-h, .cal-g { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-h span { text-align: center; font-size: 11px; color: var(--muted); }
+.cal-d { aspect-ratio: 1; border: 1px solid var(--line); border-radius: 8px; background: #fff; display: flex; flex-direction: column; justify-content: space-between; padding: 3px; }
+.cal-d i { font-style: normal; font-size: 11px; color: var(--muted); }
+.cal-d em { display: flex; flex-wrap: wrap; gap: 2px; }
+.cal-d em b { width: 7px; height: 7px; border-radius: 50%; }
+.cal-d.today { border: 2px solid var(--accent); }
+.cal-d.future { opacity: .35; }
+.sec-table { width: 100%; border-collapse: collapse; }
+.sec-table td { padding: 5px 4px; border: 0; }
+.sec-table .dot, .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+.sbar { height: 8px; background: #eef1f5; border-radius: 99px; overflow: hidden; min-width: 60px; }
+.sbar span { display: block; height: 100%; border-radius: 99px; }
+.hint { background: #f3f7fd; border-radius: 9px; padding: 8px 12px; margin-top: 10px; font-size: 14px; }
+.log-day { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 10px; }
+.log-day h3 { margin: 4px 0 6px; font-size: 15px; }
+.log-item { padding: 6px 0; }
+.log-item .right { float: right; }
+@media (max-width: 700px) {
+  .row3 { grid-template-columns: 1fr; }
+  .ielts-dash { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+}

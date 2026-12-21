@@ -66,6 +66,20 @@ create table if not exists ielts_scores (
   notes text
 );
 
+create table if not exists ielts_logs (
+  id bigint generated always as identity primary key,
+  log_date date not null default current_date,
+  section text not null,          -- Listening, Reading, Writing, Speaking, Vocabulary, Grammar, Full mock
+  kind text default 'Class',      -- Class, Self-study, Mock test, Tutor
+  activity text,                  -- what was done
+  minutes int,
+  score text,                     -- optional, e.g. 6.5 or 28/40
+  homework text,
+  notes text,
+  created_at timestamptz default now()
+);
+create index if not exists ielts_logs_date on ielts_logs (log_date);
+
 create table if not exists files (
   id bigint generated always as identity primary key,
   document_id bigint references documents(id) on delete set null,
@@ -97,7 +111,7 @@ $$;
 do $$
 declare t text;
 begin
-  foreach t in array array['programs','applications','emails','documents','ielts_scores','tasks','files'] loop
+  foreach t in array array['programs','applications','emails','documents','ielts_scores','ielts_logs','tasks','files'] loop
     execute format('alter table %I enable row level security', t);
     execute format('drop policy if exists "allowed users" on %I', t);
     execute format('create policy "allowed users" on %I for all to authenticated using (is_allowed()) with check (is_allowed())', t);
