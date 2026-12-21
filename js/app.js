@@ -191,7 +191,7 @@
     return `<section class="card"><h2>IELTS daily class log</h2>
       <p class="muted small">Tick every section she did, one or several. Each section gets its own score, minutes and remarks. Save a class and a mock test separately: both stay on the same date.</p>
       <form id="ielts-log-form" class="form">
-        <div class="row"><label>Date<input type="date" name="log_date" value="${today}" max="${today}" required></label>
+        <div class="row"><label>Date<input type="date" name="log_date" value="${today}"></label>
         <label>Where<select name="kind"><option>Class</option><option>Self-study</option><option>Mock test</option><option>Tutor / 1-to-1</option></select></label></div>
         <div class="sec-pick">${SECTIONS.map((sec) => `<label class="sec-chip" style="--c:${SEC_COLOR[sec]}"><input type="checkbox" name="section" value="${sec}"><span>${sec}</span></label>`).join("")}</div>
         <div id="sec-scores" class="sec-scores"><p class="muted small">Tick a section above to add its score.</p></div>
@@ -246,7 +246,7 @@
     const hint = { Listening: "e.g. 7.0 or 32/40", Reading: "e.g. 6.5 or 30/40", Writing: "e.g. 6.5", Speaking: "e.g. 7.0", Vocabulary: "e.g. 18/20", Grammar: "e.g. 15/20", "Full mock": "e.g. 6.5 overall" };
     box.innerHTML = secs.length ? secs.map((sec) => `<div class="sec-row" style="--c:${SEC_COLOR[sec]}"><b>${sec}</b>
       <label>Score<input name="score_${sec}" value="${esc(keep["score_" + sec] || "")}" placeholder="${hint[sec]}"></label>
-      <label>Minutes<input type="number" name="min_${sec}" min="0" max="600" step="5" value="${esc(keep["min_" + sec] || "")}" placeholder="30"></label>
+      <label>Minutes<input inputmode="decimal" name="min_${sec}" value="${esc(keep["min_" + sec] || "")}" placeholder="30"></label>
       <label class="rem">Remarks for ${sec}<textarea name="rem_${sec}" rows="2" placeholder="What was done, feedback, mistakes to fix">${esc(keep["rem_" + sec] || "")}</textarea></label></div>`).join("")
       : '<p class="muted small">Tick a section above to add its score.</p>';
   }
@@ -585,7 +585,7 @@
         <form id="ielts-form" class="form">
           <div class="row"><label>Date<input type="date" name="test_date" value="${iso(new Date())}" required></label>
           <label>Type<select name="kind"><option>Mock</option><option>Official</option></select></label></div>
-          <div class="row4">${["listening", "reading", "writing", "speaking"].map((k) => `<label>${k[0].toUpperCase() + k.slice(1)}<input type="number" step="0.5" min="0" max="9" name="${k}" placeholder="—"></label>`).join("")}</div>
+          <div class="row4">${["listening", "reading", "writing", "speaking"].map((k) => `<label>${k[0].toUpperCase() + k.slice(1)}<input type="number" step="any" inputmode="decimal" name="${k}" placeholder="—"></label>`).join("")}</div>
           <label>Notes<input name="notes"></label>
           <button>Save score</button>
         </form>
@@ -821,8 +821,8 @@ Rajvi [Surname]
       if (!secs.length) { toast("Pick at least one section (e.g. Speaking)"); return; }
       // One row per section, each with its own score and minutes.
       for (const sec of secs) {
-        const sc = String(d["score_" + sec] || "").trim(), mn = d["min_" + sec], rm = String(d["rem_" + sec] || "").trim();
-        await add("ielts_logs", { log_date: d.log_date, section: sec, kind: d.kind, activity: rm || null, minutes: mn ? Number(mn) : null, score: sc || null, homework: d.homework.trim() || null, notes: d.notes.trim() || null }, null);
+        const sc = String(d["score_" + sec] || "").trim(), mn = parseFloat(String(d["min_" + sec] || "").replace(/[^\d.]/g, "")), rm = String(d["rem_" + sec] || "").trim();
+        await add("ielts_logs", { log_date: d.log_date || iso(new Date()), section: sec, kind: d.kind, activity: rm || null, minutes: Number.isFinite(mn) ? Math.round(mn) : null, score: sc || null, homework: d.homework.trim() || null, notes: d.notes.trim() || null }, null);
       }
       toast(`Saved ${d.kind}: ${secs.join(", ")} for ${fmtD(d.log_date)}`);
     } else if (form.id === "task-form") {
