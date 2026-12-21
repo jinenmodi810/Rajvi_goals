@@ -336,3 +336,15 @@ button.wide { width: 100%; }
 .daily .prog span { display: block; height: 100%; background: #fff; border-radius: 99px; }
 .daily a { color: #fff; }
 @media (max-width: 900px) { .daily { grid-template-columns: 1fr; padding: 18px; } .daily h2 { font-size: 22px; } }
+
+/* IELTS: one score row per ticked section, and score cards */
+.sec-scores { display: grid; gap: 8px; margin: 0 0 10px; }
+.sec-row { display: grid; grid-template-columns: 110px 1fr 110px; gap: 10px; align-items: end; padding: 8px 10px; border-left: 4px solid var(--c); background: var(--bg); border-radius: 10px; }
+.sec-row b { color: var(--c); align-self: center; }
+.sec-row label { margin: 0; font-size: 13px; }
+.score-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.score-card { border: 1px solid var(--line); border-top: 4px solid var(--c); border-radius: 12px; padding: 10px 12px; background: #fff; }
+.score-big { font: 600 26px/1.2 Fraunces, Georgia, serif; color: var(--c); margin-top: 4px; }
+.score-hist { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.score-hist span { font-size: 12px; padding: 1px 7px; border-radius: 99px; background: var(--bg); }
+@media (max-width: 700px) { .sec-row { grid-template-columns: 1fr 1fr; } .sec-row b { grid-column: 1 / -1; } }
