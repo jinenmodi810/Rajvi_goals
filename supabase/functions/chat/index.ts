@@ -32,10 +32,15 @@ Deno.serve(async (req) => {
   if (!okOrigin) return json({ error: "Coach only works from the tracker website." }, 403);
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { auth: { persistSession: false } });
 
-  // Accept the key under any of these secret names (the dashboard may show spaces instead of underscores).
-  const key = ["LLM_API_KEY", "LLM API KEY", "LLM_API KEY", "GROQ_API_KEY", "GEMINI_API_KEY", "OPENAI_API_KEY"]
-    .map((n) => (Deno.env.get(n) || "").trim()).find((v) => v.length > 10);
-  if (!key) return json({ error: "no_key", reply: "The AI key hasn't been added yet. Add LLM_API_KEY in Supabase → Edge Functions → Secrets." });
+  // Find the AI key whatever the secret is called: first by name, then by what the key looks like.
+  const env = Deno.env.toObject();
+  const named = Object.keys(env).find((n) => /llm|groq|gemini|openai|api.?key/i.test(n) && !/^SUPABASE/i.test(n) && (env[n] || "").trim().length > 10);
+  const byShape = Object.keys(env).find((n) => /^(gsk_|AIza|sk-)/.test((env[n] || "").trim()));
+  const key = ((byShape && env[byShape]) || (named && env[named]) || "").trim();
+  if (!key) {
+    const names = Object.keys(env).filter((n) => !/^(SUPABASE|DENO|PATH|HOME|HOSTNAME|SB_|EDGE|LANG|TZ|PWD)/i.test(n));
+    return json({ error: "no_key", reply: "Coach can't find the AI key. Secrets it can see: " + (names.join(", ") || "none") + ". In Supabase → Edge Functions → Secrets, add LLM_API_KEY with the Groq key (starts with gsk_)." });
+  }
 
   let body: { messages?: { role: string; content: string }[] } = {};
   try { body = await req.json(); } catch { /* empty */ }
