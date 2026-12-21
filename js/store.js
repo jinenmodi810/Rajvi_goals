@@ -64,7 +64,8 @@ window.Store = (() => {
         body: JSON.stringify({ messages }),
       });
       const data = await r.json().catch(() => ({}));
-      if (!r.ok || (data.error && !data.reply)) throw new Error(data.error || "Coach is not available (" + r.status + ")");
+      // Setup/limit messages are shown as errors and never saved as Coach replies.
+      if (!r.ok || data.error) throw new Error(data.reply || data.error || "Coach is not available (" + r.status + ")");
       return data;
     },
     async accessToken() {
