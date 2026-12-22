@@ -206,7 +206,7 @@ td:first-child { min-width: 190px; }
 .sec-chip input:focus-visible + span { outline: 2px solid var(--accent-2); outline-offset: 2px; }
 .ielts-dash h3 { margin: 4px 0 10px; }
 .cal { max-width: 360px; }
-.cal-h, .cal-g { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-h, .cal-g { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .cal-h span { text-align: center; font-size: 11px; color: var(--muted); }
 .cal-d { aspect-ratio: 1; border: 1px solid var(--line); border-radius: 8px; background: #fff; display: flex; flex-direction: column; justify-content: space-between; padding: 3px; }
 .cal-d i { font-style: normal; font-size: 11px; color: var(--muted); }
@@ -359,3 +359,63 @@ button.wide { width: 100%; }
 .log-edit .full { grid-column: 1 / -1; }
 button:disabled { opacity: .6; cursor: wait; }
 .msg.waiting { opacity: .6; }
+.msg .h { display: block; font-weight: 700; margin: 8px 0 2px; }
+.msg .h:first-child { margin-top: 0; }
+
+/* ================= iPhone polish ================= */
+html { -webkit-tap-highlight-color: transparent; }
+button, a, .tile, .chip-q, .sec-chip span, label.check, summary { touch-action: manipulation; }
+.page-title { display: none; }
+.swipe-hint { display: none; }
+.av-s { display: none; }
+#app.enter > * { animation: enter .22s cubic-bezier(.2, .8, .2, 1) both; }
+#app.enter > *:nth-child(2) { animation-delay: .03s; } #app.enter > *:nth-child(3) { animation-delay: .06s; }
+@keyframes enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { #app.enter > *, .sheet, .sheet-panel, .msg { animation: none !important; } }
+.sheet-panel { transition: transform .2s ease; touch-action: pan-x; }
+.toast { border-radius: 999px; padding: 10px 18px; box-shadow: 0 8px 24px rgba(15, 23, 42, .25); animation: pop .2s ease-out; }
+
+@media (max-width: 700px) {
+  /* blue above the header when the page is pulled down, light below */
+  html { background: linear-gradient(#1f4fb8 50%, var(--bg) 50%); }
+  body { min-height: 100vh; }
+  /* slim iOS-style top bar: page name + small avatar */
+  .top { flex-wrap: nowrap; align-items: center; padding-bottom: 10px; box-shadow: 0 1px 0 rgba(255, 255, 255, .08), 0 6px 18px rgba(23, 61, 143, .18); }
+  .brand { gap: 10px; min-width: 0; }
+  .logo { width: 32px; height: 32px; border-radius: 10px; font-size: 20px; }
+  .brand h1 { display: none; }
+  .page-title { display: block; font: 600 21px/1.2 Fraunces, Georgia, serif; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .who { flex: none; }
+  #switch-who { min-height: 36px; min-width: 36px; width: 36px; height: 36px; padding: 0; border-radius: 50%; background: rgba(255, 255, 255, .18); border-color: rgba(255, 255, 255, .35); }
+  #switch-who .lbl { display: none; }
+  #switch-who .av-s { display: block; font: 700 15px Inter, system-ui, sans-serif; }
+
+  /* press feedback */
+  button:active:not(:disabled), .btn:active, .tile:active, .chip-q:active, .sheet-grid a:active, .sec-chip:active span { transform: scale(.96); }
+  button, .btn, .chip-q, .sheet-grid a, .sec-chip span { transition: transform .12s ease, background-color .15s, opacity .15s; }
+  .bottombar a:active .ico, .bottombar button:active .ico { transform: scale(.88); }
+
+  /* home: progress, word and tip as swipeable cards */
+  .daily { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px; padding: 12px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .daily::-webkit-scrollbar { display: none; }
+  .daily .box { flex: 0 0 86%; scroll-snap-align: center; min-height: 150px; }
+  .swipe-hint { display: block; text-align: center; font-size: 12px; color: var(--muted); margin: -10px 0 14px; }
+
+  /* while typing: hide the tab bar and keep the chat box just above the keyboard */
+  body.kb .bottombar { display: none !important; }
+  body.kb .chat .chat-bar { bottom: calc(8px + env(safe-area-inset-bottom)); }
+  body.kb .chat .chips { bottom: calc(64px + env(safe-area-inset-bottom)); }
+  body.kb main { padding-bottom: 40px; }
+  body.kb[data-view="chat"] main { padding-bottom: 140px; }
+
+  /* cards and lists feel lighter on a small screen */
+  .card { border-radius: 16px; box-shadow: 0 1px 2px rgba(20, 24, 40, .04), 0 6px 20px rgba(20, 24, 40, .05); }
+  h2 { font-size: 18px; }
+  .sheet-panel { padding-top: 8px; }
+  .sheet-grab { width: 44px; margin-bottom: 16px; }
+}
+@media (max-width: 700px) and (display-mode: standalone) { .top { padding-top: calc(8px + env(safe-area-inset-top)); } }
+/* Coach keeps its message box fixed to the bottom: a moving parent would carry it along */
+body[data-view="chat"] #app.enter > * { animation: none; }
+@media (max-width: 700px) { .chat-head > div > b { display: none; } .chat-head { padding-top: 0; } }
+.ielts-dash > * { min-width: 0; }

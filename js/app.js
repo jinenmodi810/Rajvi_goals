@@ -37,7 +37,7 @@
         ${next ? `<p class="small" style="margin:10px 0 0"><b>Today's small step:</b> ${esc(next.title)} <a href="#timeline">→</a></p>` : "<p>All tasks done 🎉</p>"}</div>
       <div class="box"><div class="lbl">IELTS word of the day</div><div class="word">${esc(w)}</div><div>${esc(mean)}</div><div class="ex">“${esc(ex)}”</div></div>
       <div class="box"><div class="lbl">Psychology study tip</div><div class="word">${esc(tipT)}</div><div>${esc(tip)}</div></div>
-    </section>`;
+    </section><p class="swipe-hint">Swipe for today's word and tip →</p>`;
   };
   const prog = (id) => state.programs.find((p) => p.id === Number(id));
   // Minutes as a whole number ("45 min" -> 45, "47.5" -> 48); empty -> null.
@@ -137,9 +137,11 @@
     try { localStorage.setItem(chatKey(), JSON.stringify(chat.msgs.slice(-200))); } catch (e) { /* full */ }
   }
   // Tiny, safe formatter for Coach replies: **bold**, bullet lines, line breaks.
+  // Headings (#), **bold**, *italic*, bullet and numbered lines, line breaks.
   function fmtChat(t) {
-    return esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
-      .split("\n").map((l) => /^\s*([-*•]|\d+\.)\s+/.test(l) ? `<span class="li">${l.replace(/^\s*([-*•])\s+/, "• ")}</span>` : l).join("<br>")
+    return esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[^*])\*(?!\s)([^*\n]+?)\*(?!\*)/g, "$1<i>$2</i>")
+      .split("\n").map((l) => /^\s*#{1,6}\s+/.test(l) ? `<span class="h">${l.replace(/^\s*#{1,6}\s+/, "")}</span>`
+        : /^\s*([-*•]|\d+[.)])\s+/.test(l) ? `<span class="li">${l.replace(/^\s*([-*•])\s+/, "• ").replace(/^\s+/, "")}</span>` : l).join("<br>")
       .replace(/(<\/span>)<br>/g, "$1");
   }
   const QUICK = [
@@ -746,6 +748,7 @@ Rajvi [Surname]
   function current() { const t = (location.hash || "#dashboard").slice(1); return views[t] ? t : "dashboard"; }
   // Redraws keep anything half-typed in the page's forms (except the form just submitted).
   let lastView = "";
+  const TITLES = { dashboard: "Home", programs: "Courses", stem: "STEM & fees", options: "Best options", scholarships: "Scholarships", applications: "Applications", emails: "Emails", documents: "Documents", ielts: "IELTS", chat: "Coach", timeline: "Timeline", about: "About Rajvi" };
   function snapForms() {
     return [...document.querySelectorAll("#app form[id]")].map((f) => ({ id: f.id,
       v: [...f.elements].filter((e) => e.name && !e.dataset.t && e.type !== "submit").map((e) => ({ n: e.name, val: e.value, c: e.checked, box: e.type === "checkbox" || e.type === "radio" })) }));
@@ -769,6 +772,8 @@ Rajvi [Surname]
     $("#more-btn").classList.toggle("active", inMore);
     document.body.dataset.view = t;
     $("#app").innerHTML = views[t]();
+    const pt = $("#page-title"); if (pt) pt.textContent = TITLES[t] || "";
+    if (!snap.length && !skipForm) { const a = $("#app"); a.classList.remove("enter"); void a.offsetWidth; a.classList.add("enter"); }
     labelCells();
     restoreForms(snap, skipForm);
     if (t === "emails") { syncTemplate(); restoreForms(snap, skipForm); updateMailto(); }
@@ -927,6 +932,26 @@ Rajvi [Surname]
     if (e.key === "Escape") $("#sheet").classList.add("hidden");
   });
 
+  // ---------- iPhone niceties ----------
+  // Fresh data when she comes back to the app (not while she is typing).
+  let loadedAt = Date.now();
+  document.addEventListener("visibilitychange", async () => {
+    if (document.visibilityState !== "visible" || !S.live || !me || Date.now() - loadedAt < 60000) return;
+    const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
+    try { await loadAll(); loadedAt = Date.now(); if (current() !== "chat") render(); } catch (e) { /* offline: keep what is shown */ }
+  });
+  // Hide the tab bar while the keyboard is up, so there is more room to type.
+  const typing = (el) => el && (el.tagName === "TEXTAREA" || el.tagName === "SELECT" || (el.tagName === "INPUT" && !/checkbox|radio|button|submit|file/.test(el.type)));
+  document.addEventListener("focusin", (e) => { if (typing(e.target)) document.body.classList.add("kb"); });
+  document.addEventListener("focusout", () => setTimeout(() => { if (!typing(document.activeElement)) document.body.classList.remove("kb"); }, 80));
+  // Swipe the More sheet down to close it.
+  (() => {
+    const panel = $(".sheet-panel"); if (!panel) return; let y0 = null, dy = 0;
+    panel.addEventListener("touchstart", (e) => { y0 = e.touches[0].clientY; dy = 0; panel.style.transition = "none"; }, { passive: true });
+    panel.addEventListener("touchmove", (e) => { if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); panel.style.transform = `translateY(${dy}px)`; }, { passive: true });
+    panel.addEventListener("touchend", () => { panel.style.transition = ""; panel.style.transform = ""; if (dy > 80) $("#sheet").classList.add("hidden"); y0 = null; });
+  })();
+
   // ---------- start ----------
   async function start() {
     if (!S.live) $("#demo-banner").classList.remove("hidden");
@@ -943,8 +968,8 @@ Rajvi [Surname]
     me = session.user.email || "";
     $("#who").textContent = session.user.email;
     $("#bottombar").classList.remove("hidden");
-    if (S.live) { const so = $("#signout"); so.id = "switch-who"; so.textContent = "Switch person"; so.classList.remove("hidden"); }
-    await act(() => loadAll());
+    if (S.live) { const so = $("#signout"); so.id = "switch-who"; so.innerHTML = `<span class="av-s">${esc((me || "?")[0].toUpperCase())}</span><span class="lbl">Switch person</span>`; so.setAttribute("aria-label", "Switch person"); so.classList.remove("hidden"); }
+    await act(() => loadAll()); loadedAt = Date.now();
     await loadChat();
     if (S.live && !state.programs.length) {
       $("#app").innerHTML = `<section class="card narrow"><h2>Couldn't load your data</h2><p>${navigator.onLine === false ? "This phone is offline." : "The database didn't answer."} Check the internet connection, then try again.</p><button onclick="location.reload()">Try again</button></section>`;

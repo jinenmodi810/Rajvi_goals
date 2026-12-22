@@ -58,8 +58,8 @@ window.Store = (() => {
     // AI coach: calls the Supabase "chat" function with the signed-in user's token.
     async ask(messages) {
       if (!live) return { reply: "Coach works once the site is connected to Supabase." };
-      // Give up after 60 seconds so a stuck request never freezes the chat.
-      const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 60000);
+      // Give up after 90 seconds so a stuck request never freezes the chat.
+      const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 90000);
       const r = await fetch(cfg.SUPABASE_URL + "/functions/v1/chat", {
         method: "POST", signal: ctl.signal,
         headers: { "Content-Type": "application/json", apikey: cfg.SUPABASE_ANON_KEY },
