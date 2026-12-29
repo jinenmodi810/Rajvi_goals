@@ -196,6 +196,33 @@
     }
   }
   function scrollChat() { const b = $("#chat-list"); if (b) b.scrollTop = b.scrollHeight; window.scrollTo(0, document.body.scrollHeight); }
+
+  // ---------- Free IELTS practice tests + raw score → band ----------
+  // Approximate conversion tables used by IELTS prep materials (Academic). Official tests vary slightly per paper.
+  const LIST_BANDS = [[39, 9], [37, 8.5], [35, 8], [32, 7.5], [30, 7], [26, 6.5], [23, 6], [18, 5.5], [16, 5], [13, 4.5], [10, 4], [8, 3.5], [6, 3], [4, 2.5], [0, 0]];
+  const READ_BANDS = [[39, 9], [37, 8.5], [35, 8], [33, 7.5], [30, 7], [27, 6.5], [23, 6], [19, 5.5], [15, 5], [13, 4.5], [10, 4], [8, 3.5], [6, 3], [4, 2.5], [0, 0]];
+  // Up to 9 = already a band; 10–40 = number of correct answers out of 40.
+  function toBand(v, table) {
+    if (v === "" || v === null || v === undefined || isNaN(Number(v))) return null;
+    const n = Number(v);
+    if (n <= 9) return n;
+    const raw = Math.min(40, Math.round(n));
+    return table.find(([min]) => raw >= min)[1];
+  }
+  const PRACTICE = [
+    { name: "British Council – IELTS Ready", tag: "Best free mock", what: "Free sign-up. 50-min mini mock with AI feedback and an estimated band, plus 2 full mock tests with feedback and model answers.", url: "https://takeielts.britishcouncil.org/prepare/ielts-ready" },
+    { name: "IELTS on computer – full familiarisation test", tag: "Feels like test day", what: "British Council. Full Listening, Reading and Writing on the real computer screens (2 h 30). Listening and Reading results emailed to you.", url: "https://takeielts.britishcouncil.org/take-ielts/prepare/computer-delivered-ielts/familiarisation-test" },
+    { name: "British Council – free practice tests", tag: "All 4 skills", what: "Practice questions from past papers for Listening, Reading, Writing and Speaking, with answers.", url: "https://takeielts.britishcouncil.org/prepare/free-practice-tests" },
+    { name: "IDP – computer practice tests", tag: "Answer keys", what: "IDP's computer-screen practice tests for Listening, Academic Reading and Writing. Check answers at the bottom of the page.", url: "https://ielts.com.au/prepare/ielts-familiarisation-tests" },
+    { name: "IELTS by IDP app (iPhone)", tag: "India extras", what: "Free app. In India it includes Cambridge sample Listening and Reading tests with instant marking, plus booking and results.", url: "https://apps.apple.com/in/app/ielts-by-idp/id1623340137" },
+  ];
+  function practiceCard() {
+    return `<section class="card"><h2>Free practice tests</h2>
+      <p class="muted small">Take a test in one of these, then log the score below – type the band, or for Listening/Reading the number correct out of 40 and it's turned into a band for you.</p>
+      <div class="prac">${PRACTICE.map((r) => `<a class="prac-item" href="${esc(r.url)}" target="_blank" rel="noopener">
+        <div><b>${esc(r.name)}</b> <span class="pill">${esc(r.tag)}</span><div class="small muted">${esc(r.what)}</div></div><span class="go">›</span></a>`).join("")}</div>
+    </section>`;
+  }
   // ---------- IELTS daily class log ----------
   const SECTIONS = ["Listening", "Reading", "Writing", "Speaking", "Vocabulary", "Grammar", "Full mock"];
   const SEC_COLOR = { Listening: "#3b82c4", Reading: "#2f8f6b", Writing: "#b7791f", Speaking: "#9b4dca", Vocabulary: "#c2410c", Grammar: "#0f766e", "Full mock": "#be123c" };
@@ -621,16 +648,16 @@
       const daily = dailyLog();
       const bar = (v) => `<div class="bar"><span style="width:${Math.min(100, (Number(v) || 0) / 9 * 100)}%"></span><i style="left:${7 / 9 * 100}%"></i></div>`;
       const plan = [["Week 1", "Diagnostic: one full Cambridge IELTS Academic test, timed. Start an error log."], ["Week 2", "Listening: a section daily + all Section 4 lectures; spelling practice."], ["Week 3", "Reading: 2 passages/day, 20 min each; True/False/Not Given, matching headings."], ["Week 4", "Writing Task 1: one chart report/day (150+ words, 20 min)."], ["Week 5", "Writing Task 2: one essay/day (250+ words, 40 min); rewrite after feedback."], ["Week 6", "Speaking: daily Part 2 cue cards recorded; Part 3 practice with a partner."], ["Week 7", "2–3 full timed mocks; fix the weakest band."], ["Week 8", "Light practice, sleep, check test-centre rules; bring passport."]];
-      return `${daily}<div class="grid2">
+      return `${daily}${practiceCard()}<div class="grid2">
       <section class="card"><h2>Add a score</h2>
         <form id="ielts-form" class="form">
           <div class="row"><label>Date<input type="date" name="test_date" value="${iso(new Date())}" required></label>
-          <label>Type<select name="kind"><option>Mock</option><option>Official</option></select></label></div>
-          <div class="row4">${["listening", "reading", "writing", "speaking"].map((k) => `<label>${k[0].toUpperCase() + k.slice(1)}<input type="number" step="any" inputmode="decimal" name="${k}" placeholder="—"></label>`).join("")}</div>
+          <label>Type / where<select name="kind">${["Mock – Cambridge class", "Practice – BC IELTS Ready", "Practice – BC computer test", "Practice – BC practice tests", "Practice – IDP practice tests", "Practice – IELTS by IDP app", "Mock – other", "Official"].map((o) => `<option>${o}</option>`).join("")}</select></label></div>
+          <div class="row4">${["listening", "reading", "writing", "speaking"].map((k) => `<label>${k[0].toUpperCase() + k.slice(1)}<input type="number" step="any" inputmode="decimal" name="${k}" placeholder="${k === "listening" || k === "reading" ? "band or /40" : "band"}" data-band="${k}"><span class="conv small muted" id="conv-${k}"></span></label>`).join("")}</div>
           <label>Notes<input name="notes"></label>
           <button>Save score</button>
         </form>
-        <p class="muted small">Fill only the sections she was tested on. Overall is shown only when all four are filled: it is the average of the four bands, rounded to the nearest 0.5 (IELTS rule). Target: 7.0 overall and 7.0 in each band.</p>
+        <p class="muted small">Fill only the sections she was tested on. Listening/Reading: a number above 9 is read as correct answers out of 40 and converted to a band (approximate Academic table). Overall is shown only when all four are filled: it is the average of the four bands, rounded to the nearest 0.5 (IELTS rule). Target: 7.0 overall and 7.0 in each band.</p>
       </section>
       <section class="card"><h2>8-week plan</h2><ol class="plan">${plan.map(([w, t]) => `<li><b>${w}</b> ${t}</li>`).join("")}</ol></section></div>
       <section class="card"><h2>Scores</h2>
@@ -883,7 +910,14 @@ Rajvi [Surname]
     } else if (form.id === "doc-form") {
       await add("documents", { name: d.name, status: "Not started" });
     } else if (form.id === "ielts-form") {
-      const b = ["listening", "reading", "writing", "speaking"].map((k) => (d[k] === "" ? null : Number(d[k])));
+      const raw = [];
+      const b = ["listening", "reading", "writing", "speaking"].map((k) => {
+        if (d[k] === "" || d[k] === undefined) return null;
+        const n = Number(d[k]);
+        if ((k === "listening" || k === "reading") && n > 9) { raw.push(`${k[0].toUpperCase()} ${Math.round(n)}/40`); return toBand(n, k === "listening" ? LIST_BANDS : READ_BANDS); }
+        return n;
+      });
+      if (raw.length) d.notes = [d.notes, "raw " + raw.join(", ")].filter(Boolean).join(" · ");
       if (b.every((x) => x === null)) { toast("Enter at least one section score"); return; }
       const overall = b.every((x) => x !== null) ? Math.round((b.reduce((s, x) => s + x, 0) / 4) * 2) / 2 : null;
       const r = await busy(form, () => add("ielts_scores", { test_date: d.test_date || iso(new Date()), kind: d.kind, listening: b[0], reading: b[1], writing: b[2], speaking: b[3], overall, notes: d.notes || null }, overall !== null ? `Saved – overall ${overall}` : "Saved"));
@@ -921,6 +955,15 @@ Rajvi [Surname]
       return;
     }
     render(form.id);
+  });
+
+  // IELTS score form: show the band for a raw Listening/Reading score while typing.
+  document.addEventListener("input", (e) => {
+    const k = e.target.dataset && e.target.dataset.band;
+    if (!k || (k !== "listening" && k !== "reading")) return;
+    const v = e.target.value, el = $("#conv-" + k);
+    if (!el) return;
+    el.textContent = v !== "" && Number(v) > 9 ? `≈ band ${toBand(v, k === "listening" ? LIST_BANDS : READ_BANDS)}` : "";
   });
 
   // Chat box: grow while typing; Enter sends (Shift+Enter = new line).
